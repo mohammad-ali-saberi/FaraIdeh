@@ -11,8 +11,6 @@
 [![Tailwind CSS](https://img.shields.io/badge/Tailwind-4.1-38bdf8?style=flat-square&logo=tailwind-css)](https://tailwindcss.com/)
 [![Prisma](https://img.shields.io/badge/Prisma-6.16-2d3748?style=flat-square&logo=prisma)](https://www.prisma.io/)
 
-  <!-- [![License](https://img.shields.io/badge/License-MIT-green?style=flat-square)](LICENSE) -->
-
 [🌐 Website](https://fara-ideh.ir) • [📧 Contact Us](https://fara-ideh.ir/contact) • [📝 Blog](https://fara-ideh.ir/blogs)
 
 </div>
@@ -31,9 +29,9 @@
 - [Environment Variables](#-environment-variables)
 - [Database Models](#-database-models)
 - [Contributing](#-contributing)
+- [Engineering Handbook](#engineering-handbook)
 - [Development Team](#-development-team)
 - [Important Links](#-important-links)
-<!-- - [License](#-license) -->
 
 ---
 
@@ -82,12 +80,11 @@ This project includes a Content Management System (CMS), professional blog, proj
 - Category and tag system
 - Smart view counter (IP-based)
 - SEO-friendly with optimized slugs
-- Scheduled publishing
 
 ### 💼 Project Management
 
-- Showcase completed projects with image galleries
-- Filter by category and technology
+- Showcase projects with cover images
+- Filter projects by category
 - Track view count for each project
 - Active/inactive status management
 
@@ -151,8 +148,8 @@ This project includes a Content Management System (CMS), professional blog, proj
 ### Backend & Database
 
 - **Prisma 6.16** - Modern ORM
-- **SQLite** - Lightweight and fast database
-- **Server Actions** - Optimized API Routes in Next.js
+- **PostgreSQL** - Relational database
+- **Server Actions** - Server-side mutations and application data access
 - **Jose** - JWT Authentication
 
 ### Utility Libraries
@@ -179,8 +176,9 @@ This project includes a Content Management System (CMS), professional blog, proj
 
 ### Prerequisites
 
-- **Node.js** version 18 or higher
-- **pnpm** (recommended package manager)
+- **Node.js** supported LTS (Node 22 recommended; see the development guide)
+- **pnpm** (required package manager for the checked-in lockfile)
+- **PostgreSQL** (local or disposable development database)
 - **Git**
 
 ### Installation Steps
@@ -192,20 +190,22 @@ git clone https://github.com/mohammad-ali-saberi/FaraIdeh.git
 # 2. Navigate to project directory
 cd FaraIdeh
 
-# 3. Install dependencies
-pnpm install
+# 3. Switch to the integration branch and install dependencies
+git switch develop
+pnpm install --frozen-lockfile
 
 # 4. Copy environment file
 cp .env.example .env
 
 # 5. Configure environment variables
-# Edit the .env file and set required values
+# Edit .env with a development PostgreSQL URL and a unique JWT secret
 
 # 6. Run database migration
-pnpm prisma migrate dev
+pnpm exec prisma migrate dev
+pnpm exec prisma generate
 
-# 7. (Optional) Run seed for initial data
-pnpm prisma db seed
+# 7. (Optional) Set SEED_ADMIN_USERNAME and SEED_ADMIN_PASSWORD, then seed
+pnpm exec prisma db seed
 
 # 8. Start development server
 pnpm dev
@@ -219,69 +219,31 @@ The project will be available at [http://localhost:3000](http://localhost:3000).
 
 ```
 FaraIdeh/
-├── prisma/                    # Prisma configuration and migrations
-│   ├── schema.prisma         # Database models
-│   ├── migrations/           # Database migration history
-│   └── data/                 # SQLite file
-│
-├── public/                    # Static files
-│   ├── images/               # Public images
-│   └── fonts/                # Web fonts
-│
+├── docs/                     # Engineering handbook and decisions
+├── .github/                  # Pull request template
+├── prisma/                   # PostgreSQL schema, migrations, seed
+├── public/                    # Directly served static assets
 ├── src/
-│   ├── app/                  # App Router (Next.js 15)
-│   │   ├── (auth)/          # Route Group - Authentication pages
-│   │   │   └── login/
-│   │   ├── (dashboard)/     # Route Group - Admin panel
-│   │   │   └── admin/
-│   │   │       ├── dashboard/
-│   │   │       ├── blogs/
-│   │   │       ├── projects/
-│   │   │       ├── ourteam/
-│   │   │       ├── achievement/
-│   │   │       ├── orders/
-│   │   │       ├── feedbacks/
-│   │   │       └── slider/
-│   │   ├── (global)/        # Route Group - Public pages
-│   │   │   ├── home/
-│   │   │   ├── about/
-│   │   │   ├── blogs/
-│   │   │   ├── projects/
-│   │   │   └── order-form/
-│   │   └── actions/         # Server Actions
-│   │
-│   ├── assets/              # Static resources
-│   │   ├── fonts/          # Persian fonts (IRANYekan)
-│   │   └── images/         # Local images
-│   │
-│   ├── component/          # Reusable components
-│   │   ├── dashboard/     # Admin panel components
-│   │   └── icons/         # Custom SVG icons
-│   │
-│   ├── views/             # Page components
-│   │   ├── auth/
-│   │   ├── dashboard/
-│   │   └── global/
-│   │
-│   ├── lib/               # Helper libraries
-│   │   ├── prisma.ts     # Prisma Client instance
-│   │   └── auth.ts       # Authentication functions
-│   │
-│   ├── types/             # TypeScript type definitions
-│   │
-│   ├── utils/             # Helper functions
-│   │
-│   └── features/          # Feature-specific logic
-│
-├── .husky/                # Git hooks
-├── .vscode/               # VSCode settings
-├── .env.example           # Example environment file
+│   ├── app/                   # Next.js App Router, route groups, actions, API
+│   ├── assets/                # Local fonts and images
+│   ├── components/            # Shared UI, dashboard components, icons
+│   ├── views/                 # Page-specific UI (global/auth/dashboard)
+│   ├── features/              # Domain logic and validation
+│   ├── libs/                  # Prisma, auth, cache and site configuration
+│   ├── types/                 # Shared TypeScript contracts
+│   └── utils/                 # Shared helpers
+├── .husky/                    # Local Git hooks
+├── .env.example               # Safe environment template
+├── next.config.ts
 ├── package.json
+├── pnpm-lock.yaml
 ├── tsconfig.json
-├── tailwind.config.ts
-├── next.config.js
+├── CONTRIBUTING.md
+├── SECURITY.md
 └── README.md
 ```
+
+See [architecture](docs/architecture.md) for directory responsibilities, data boundaries and implementation conventions. Tailwind v4 theme tokens are in src/app/globals.css.
 
 ---
 
@@ -307,45 +269,19 @@ pnpm format
 pnpm typecheck
 
 # Database management with Prisma
-pnpm prisma studio           # Open Prisma Studio
-pnpm prisma migrate dev      # Run migrations
-pnpm prisma generate         # Generate Prisma Client
-pnpm prisma db push          # Push schema to database
-pnpm prisma db seed          # Run seed
+pnpm exec prisma studio       # Inspect local database
+pnpm exec prisma migrate dev  # Local development only
+pnpm exec prisma generate     # Generate Prisma Client
+pnpm exec prisma db seed      # Optional local admin bootstrap
 ```
 
 ---
 
 ## 🔐 Environment Variables
 
-Copy `.env.example` to `.env` and configure the following values:
+Copy [.env.example](.env.example) to .env and replace the placeholder PostgreSQL URL and JWT secret with development-only values. For local admin bootstrap, set the seed variables before running the seed command. Environment scopes and setup are documented in [Development setup](docs/development.md).
 
-```env
-# -----------------------------------------------------------------------------
-# App
-# -----------------------------------------------------------------------------
-NODE_ENV=development
-
-# -----------------------------------------------------------------------------
-# Database (SQLite)
-# -----------------------------------------------------------------------------
-DATABASE_URL="file:./data/dev.db"
-
-# -----------------------------------------------------------------------------
-# Authentication
-# -----------------------------------------------------------------------------
-# Generate a secure 32+ character key for JWT
-JWT_SECRET="your-very-secure-secret-key-min-32-chars-long"
-
-# -----------------------------------------------------------------------------
-# URL
-# -----------------------------------------------------------------------------
-NEXT_PUBLIC_SITE_URL="http://localhost:3000"
-# In production:
-# NEXT_PUBLIC_SITE_URL="https://fara-ideh.ir"
-```
-
-> ⚠️ **Security Warning**: Never commit actual `.env` values to Git!
+> Never commit actual secrets or connect local/preview development to production data.
 
 ---
 
@@ -388,7 +324,7 @@ model Blogs {
 }
 ```
 
-#### **Project** - Completed Projects
+#### **Project** - Portfolio Projects
 
 ```prisma
 model Project {
@@ -434,7 +370,7 @@ model Order {
 }
 ```
 
-Other models: `Achievement`, `Contact`, `Slider`, `Newsletter`, `PageView`, `BlogView`
+Other models: `Achievement`, `Contact`, `Slider`, `Newsletter`, `PageView`, `BlogView`, `SocialMedia`, `TermsPage`
 
 For complete details, refer to `prisma/schema.prisma` file.
 
@@ -442,38 +378,24 @@ For complete details, refer to `prisma/schema.prisma` file.
 
 ## 🤝 Contributing
 
-Your contribution to improving this project is valuable! To contribute:
+Read [CONTRIBUTING.md](CONTRIBUTING.md) for branches, Conventional Commits, local checks, PRs and maintainer-approved merges. Normal work targets develop, not main. Check existing issues before reporting bugs, and use [private security reporting](SECURITY.md) for vulnerabilities.
 
-### Contribution Steps
+This repository is public for visibility; it does not include an open-source license. Obtain the owner's permission before using or redistributing code or assets.
 
-1. **Fork** this repository
-2. **Create a new branch**
-   ```bash
-   git checkout -b feature/amazing-feature
-   ```
-3. **Commit your changes**
-   ```bash
-   git commit -m 'feat: add some amazing feature'
-   ```
-   > Use [Conventional Commits](https://www.conventionalcommits.org/)
-4. **Push** to the branch
-   ```bash
-   git push origin feature/amazing-feature
-   ```
-5. **Open a Pull Request**
+---
 
-### Coding Standards
+## Engineering Handbook
 
-- Use **TypeScript** for type safety
-- Format your code with **Prettier** (`pnpm format`)
-- Use **ESLint** for quality control (`pnpm lint`)
-- Run **Type Check** before commit (`pnpm typecheck`)
-- Follow **Conventional Commits**
+Start with the [documentation index](docs/README.md). The guides cover:
 
-### Ideas and Bugs
-
-- To report bugs or suggest new features, create an [Issue](https://github.com/mohammad-ali-saberi/FaraIdeh/issues)
-- Check existing Issues before creating a new one
+- [Git and GitHub workflow](CONTRIBUTING.md)
+- [FaraIdeh design system](docs/design-system.md)
+- [Development setup and environment](docs/development.md)
+- [Architecture and implementation conventions](docs/architecture.md)
+- [Quality gates and testing plan](docs/quality.md)
+- [Deployment and release runbook](docs/deployment.md)
+- [Security policy](SECURITY.md)
+- [Architecture decision records](docs/adr/README.md)
 
 ---
 
@@ -502,12 +424,6 @@ Your contribution to improving this project is valuable! To contribute:
 - **💬 Telegram**: [@FaraidehSupport](https://t.me/FaraidehSupport)
 - **📝 Blog**: [fara-ideh.ir/blogs](https://fara-ideh.ir/blogs)
 - **💼 Projects**: [fara-ideh.ir/projects](https://fara-ideh.ir/projects)
-
-<!-- --- -->
-
-<!-- ## 📄 License
-
-This project is released under the **MIT** license. For more information, see the [LICENSE](LICENSE) file. -->
 
 ---
 
