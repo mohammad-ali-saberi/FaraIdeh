@@ -1,9 +1,11 @@
 'use server';
 
 import { prisma } from '@/libs/prisma';
+import { requireAdmin } from '@/libs/auth';
 import { revalidatePath } from 'next/cache';
 
 export async function deleteSlider(id: number) {
+  await requireAdmin();
   try {
     await prisma.slider.delete({
       where: { id },

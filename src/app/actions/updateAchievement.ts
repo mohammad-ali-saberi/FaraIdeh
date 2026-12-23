@@ -1,12 +1,14 @@
 'use server';
 
 import { prisma } from '@/libs/prisma';
+import { requireAdmin } from '@/libs/auth';
 import { UpdateAchievementInput, UpdateAchievementResponse } from '@/types/AchievementType';
 import { revalidatePath } from 'next/cache';
 
 export async function updateAchievement(
   data: UpdateAchievementInput,
 ): Promise<UpdateAchievementResponse> {
+  await requireAdmin();
   try {
     // Validation
     if (!data.photo || !data.title || !data.description || !data.year) {

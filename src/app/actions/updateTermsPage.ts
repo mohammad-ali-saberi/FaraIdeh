@@ -4,6 +4,7 @@ import { revalidatePath } from 'next/cache';
 import { z } from 'zod';
 
 import { prisma } from '@/libs/prisma';
+import { requireAdmin } from '@/libs/auth';
 
 const termsSchema = z.object({
   title: z
@@ -23,6 +24,7 @@ export const updateTermsPage = async (data: {
   title: string;
   content: string;
 }): Promise<UpdateTermsPageResult> => {
+  await requireAdmin();
   const parsed = termsSchema.safeParse(data);
 
   if (!parsed.success) {

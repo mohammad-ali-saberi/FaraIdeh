@@ -1,13 +1,12 @@
 'use server';
 
 import { prisma } from '@/libs/prisma';
-import { getAuthUser, hashPassword } from '@/libs/auth';
+import { requireAdmin, hashPassword } from '@/libs/auth';
 import { revalidatePath } from 'next/cache';
 import { UpdateProfileData, UpdateProfileResult } from '@/types/UsersType';
 
 export async function updateProfile(data: UpdateProfileData): Promise<UpdateProfileResult> {
-  const user = await getAuthUser();
-  if (!user?.id) return { success: false, message: 'احراز هویت نشدید' };
+  const user = await requireAdmin();
 
   try {
     const updateData: {

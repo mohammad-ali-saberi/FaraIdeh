@@ -20,24 +20,24 @@ Conceptual data flow, not a production infrastructure diagram.
 
 ## Directory ownership
 
-| Directory | Responsibility |
-| --- | --- |
-| src/app | Route groups, layouts, pages, metadata and special files |
-| src/app/(global) | Public pages: about, blogs, projects, contact, order form, terms |
-| src/app/(auth) | Authentication views |
-| src/app/(dashboard) | Administration |
-| src/app/actions | Existing server actions and data-access functions |
-| src/app/api | Route handlers (e.g. OG image) |
-| src/views | Route-specific feature UI, divided into global, auth and dashboard |
-| src/components | Reusable controls, shells, trackers, schema components |
-| src/components/icons | Existing icon and decorative components |
-| src/features | Reusable domain-specific roles, schemas, categories |
-| src/libs | Prisma, auth, cache tags, site configuration, shared infrastructure |
-| src/types | Typed contracts shared across boundaries |
-| src/utils | Small deterministic helpers |
-| src/assets | Source fonts and images |
-| public | Directly served static files |
-| prisma | Schema, ordered migrations, optional seed |
+| Directory            | Responsibility                                                      |
+| -------------------- | ------------------------------------------------------------------- |
+| src/app              | Route groups, layouts, pages, metadata and special files            |
+| src/app/(global)     | Public pages: about, blogs, projects, contact, order form, terms    |
+| src/app/(auth)       | Authentication views                                                |
+| src/app/(dashboard)  | Administration                                                      |
+| src/app/actions      | Existing server actions and data-access functions                   |
+| src/app/api          | Route handlers (e.g. OG image)                                      |
+| src/views            | Route-specific feature UI, divided into global, auth and dashboard  |
+| src/components       | Reusable controls, shells, trackers, schema components              |
+| src/components/icons | Existing icon and decorative components                             |
+| src/features         | Reusable domain-specific roles, schemas, categories                 |
+| src/libs             | Prisma, auth, cache tags, site configuration, shared infrastructure |
+| src/types            | Typed contracts shared across boundaries                            |
+| src/utils            | Small deterministic helpers                                         |
+| src/assets           | Source fonts and images                                             |
+| public               | Directly served static files                                        |
+| prisma               | Schema, ordered migrations, optional seed                           |
 
 The root route is src/app/page.tsx. Do not invent folders or reorganize the whole application just to match an idealized architecture.
 
@@ -54,6 +54,8 @@ The root route is src/app/page.tsx. Do not invent folders or reorganize the whol
 ## Server/client and data boundaries
 
 Use Server Components by default. Add 'use client' only when state, effects, browser APIs or event handlers require it; keep that boundary as small as possible. Never import Prisma, secrets or server-only modules into a client component. Separate pure server reads from client-callable mutations. For any protected read or write, verify the current identity, active account, role and resource-level permission inside the server entry point before database access. Route middleware and UI visibility are navigation safeguards, not substitutes for authorization.
+
+For administrative entry points, use `requireAdmin()` from `src/libs/auth.ts` before accessing protected data or validating/mutating user-submitted data. The server verifies the signed expiring session token, resolves the account in the database, and requires an active account and matching administrator role. Do not cache authorization decisions globally or trust role claims alone. Use the explicit `adminUserSelect` projection for user records returned to the UI. Public reads and forms have their own access and validation requirements. When adding a privileged entry point, extend the authorization tests (`pnpm test:auth`); test denied requests before database access and legitimate requests using synthetic records.
 
 Use reusable Zod validation in src/features for complex domain inputs. Validate and normalize URLs, IDs, numbers and user input before use; don't trust submitted role, owner or status. A recommended new action result shape is:
 

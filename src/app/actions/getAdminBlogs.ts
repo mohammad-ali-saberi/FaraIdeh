@@ -1,9 +1,11 @@
 'use server';
 
 import { prisma } from '@/libs/prisma';
+import { requireAdmin } from '@/libs/auth';
 import { AdminBlog } from '@/types/AdminBlogType';
 
 export async function getAdminBlogs(): Promise<AdminBlog[]> {
+  await requireAdmin();
   try {
     const blogs = await prisma.blogs.findMany({
       orderBy: {

@@ -1,14 +1,11 @@
-import { SignJWT, jwtVerify } from 'jose';
+import 'server-only';
 import { cookies } from 'next/headers';
 import bcryptjs from 'bcryptjs';
-import { JWT_SECRET } from './jwtSecret';
+import { verifyToken, type JWTPayload } from './sessionToken';
+import { prisma } from './prisma';
 
-export interface JWTPayload {
-  id: number;
-  username: string;
-  role: string;
-  [key: string]: string | number;
-}
+export { createToken, verifyToken, isUserRole } from './sessionToken';
+export type { JWTPayload } from './sessionToken';
 
 // ---------------------------------------------------------------------------
 // Password Hashing
@@ -23,32 +20,6 @@ export async function hashPassword(password: string): Promise<string> {
 /** Compare a plain-text password against a stored bcrypt hash. */
 export async function comparePassword(password: string, hashedPassword: string): Promise<boolean> {
   return bcryptjs.compare(password, hashedPassword);
-}
-
-// ---------------------------------------------------------------------------
-// JWT Tokens
-// ---------------------------------------------------------------------------
-
-/** Create a signed JWT for an authenticated user (valid for 7 days). */
-export async function createToken(payload: JWTPayload): Promise<string> {
-  return new SignJWT(payload as Record<string, string | number>)
-    .setProtectedHeader({ alg: 'HS256' })
-    .setExpirationTime('7d')
-    .sign(JWT_SECRET);
-}
-
-/** Verify a JWT and return its payload, or null if invalid/expired. */
-export async function verifyToken(token: string): Promise<JWTPayload | null> {
-  try {
-    const verified = await jwtVerify(token, JWT_SECRET);
-    return {
-      id: verified.payload.id as number,
-      username: verified.payload.username as string,
-      role: verified.payload.role as string,
-    };
-  } catch (err) {
-    return null;
-  }
 }
 
 // ---------------------------------------------------------------------------
@@ -83,9 +54,29 @@ export async function getAuthCookie(): Promise<string | undefined> {
 // Current User Helper
 // ---------------------------------------------------------------------------
 
-/** Get the currently authenticated user from the request cookies, if any. */
+/**
+ * Resolve a verified cookie against the live user record on every protected request.
+ * Deleted, inactive, or role-changed accounts cannot use an old cookie.
+ * Database failures propagate so protected operations fail closed.
+ */
 export async function getAuthUser(): Promise<JWTPayload | null> {
   const token = await getAuthCookie();
   if (!token) return null;
-  return verifyToken(token);
+  const session = await verifyToken(token);
+  if (!session) return null;
+
+  const user = await prisma.user.findUnique({
+    where: { id: session.id },
+    select: { id: true, username: true, role: true, isActive: true },
+  });
+  if (!user?.isActive || user.role !== session.role) return null;
+
+  return { id: user.id, username: user.username, role: session.role };
+}
+
+/** Every admin action and data access entry point must call this before accessing data. */
+export async function requireAdmin(): Promise<JWTPayload> {
+  const user = await getAuthUser();
+  if (!user || user.role !== 'admin') throw new Error('Access denied');
+  return user;
 }

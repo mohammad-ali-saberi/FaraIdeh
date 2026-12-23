@@ -1,8 +1,10 @@
 'use server';
 
 import { prisma } from '@/libs/prisma';
+import { requireAdmin } from '@/libs/auth';
 
 export async function getSliders() {
+  await requireAdmin();
   try {
     const sliders = await prisma.slider.findMany({
       orderBy: [{ sortOrder: 'asc' }, { createdAt: 'desc' }],
