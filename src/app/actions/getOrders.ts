@@ -1,9 +1,11 @@
 'use server';
 
 import { prisma } from '@/libs/prisma';
+import { requireAdmin } from '@/libs/auth';
 import { Order } from '@/types/OrdersType';
 
 export async function getOrders(): Promise<Order[]> {
+  await requireAdmin();
   try {
     const orders = await prisma.order.findMany({
       orderBy: {

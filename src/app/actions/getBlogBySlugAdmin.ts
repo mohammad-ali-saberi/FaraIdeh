@@ -1,9 +1,11 @@
 'use server';
 
 import { prisma } from '@/libs/prisma';
+import { requireAdmin } from '@/libs/auth';
 import { BlogPostWithLabels } from '@/types/BlogsType';
 
 export async function getBlogBySlug(slug: string) {
+  await requireAdmin();
   try {
     const blog = await prisma.blogs.findUnique({
       where: { slug },

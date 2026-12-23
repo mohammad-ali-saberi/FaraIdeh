@@ -1,5 +1,6 @@
 'use server';
 import { prisma } from '@/libs/prisma';
+import { requireAdmin } from '@/libs/auth';
 import { headers } from 'next/headers';
 
 /**
@@ -53,6 +54,7 @@ export async function trackPageView(): Promise<{ success: boolean }> {
  * Each IP is counted only once regardless of how many times they've visited
  */
 export async function getTotalPageViews(): Promise<number> {
+  await requireAdmin();
   try {
     const uniqueViews = await prisma.pageView.groupBy({
       by: ['ipAddress'],
@@ -73,6 +75,7 @@ export async function getTotalPageViews(): Promise<number> {
  * @param days - Number of days to look back (default: 30)
  */
 export async function getPageViewsStats(days: number = 30) {
+  await requireAdmin();
   try {
     const startDate = new Date();
     startDate.setDate(startDate.getDate() - days);

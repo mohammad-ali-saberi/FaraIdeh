@@ -1,6 +1,7 @@
 'use server';
 
 import { prisma } from '@/libs/prisma';
+import { requireAdmin } from '@/libs/auth';
 import { revalidatePath } from 'next/cache';
 
 export interface CreateAchievementInput {
@@ -21,6 +22,7 @@ export interface CreateAchievementResponse {
 export async function createAchievement(
   data: CreateAchievementInput,
 ): Promise<CreateAchievementResponse> {
+  await requireAdmin();
   try {
     // Validation
     if (!data.photo || !data.title || !data.description || !data.year) {

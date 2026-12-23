@@ -32,13 +32,13 @@ const Input = ({
       className={`flex items-center justify-center pr-4 w-full bg-white rounded-lg transition ring-0
         focus-within:ring-2 focus-within:ring-blue-500
         focus-within:ring-offset-2 focus-within:ring-offset-white
-        focus-within:shadow-lg ${disabled ? 'opacity-50 cursor-not-allowed border border-[#BEBEBE]' : 'opacity-100 shadow-md shadow-[#EDEFF1]'}`}
+        focus-within:shadow-lg ${disabled ? 'opacity-50 cursor-not-allowed border border-control-disabled-border' : 'opacity-100 shadow-md shadow-control-shadow'}`}
     >
       <div className="relative w-full pr-3">
         <input
           className={`peer ${type === 'number' ? 'font-yekanBakhFaNum' : 'font-iranYekan'} outline-none bg-transparent w-full p-3 py-5
             ${icon ? 'pl-10' : ''}
-            ${disabled ? 'cursor-not-allowed text-[#7D8FB3]' : 'text-text-description placeholder:text-text-description'}
+            ${disabled ? 'cursor-not-allowed text-text-description' : 'text-text-description placeholder:text-text-description'}
           `}
           type={type}
           name={name}

@@ -129,7 +129,7 @@ const AddUserForm = () => {
           />
 
           {/* Role */}
-          <div className="flex items-start pr-3 w-full bg-white rounded-lg shadow-md shadow-[#EDEFF1] transition ring-0 focus-within:ring-2 focus-within:ring-blue-500 focus-within:ring-offset-2 focus-within:ring-offset-white focus-within:shadow-lg relative">
+          <div className="flex items-start pr-3 w-full bg-white rounded-lg shadow-md shadow-control-shadow transition ring-0 focus-within:ring-2 focus-within:ring-blue-500 focus-within:ring-offset-2 focus-within:ring-offset-white focus-within:shadow-lg relative">
             <div className="relative w-full">
               <select
                 className="peer text-text-description font-iranYekan outline-none bg-transparent w-full p-3 pt-5 cursor-pointer appearance-none"
@@ -151,7 +151,7 @@ const AddUserForm = () => {
               {/* Custom Dropdown Arrow */}
               <div className="absolute left-5 top-1/2 -translate-y-1.5 pointer-events-none">
                 <svg
-                  className="w-5 h-5 text-[#7D8FB3] transition-transform peer-focus:rotate-180"
+                  className="w-5 h-5 text-text-description transition-transform peer-focus:rotate-180"
                   fill="none"
                   stroke="currentColor"
                   viewBox="0 0 24 24"
@@ -190,7 +190,7 @@ const AddUserForm = () => {
 
             <button
               type="submit"
-              className="px-8 py-4 bg-orange font-iranYekan outline-none text-lg text-white rounded-lg cursor-pointer border-b-4 border-[#a33f00] hover:border-transparent hover:translate-y-1 transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed"
+              className="px-8 py-4 bg-orange font-iranYekan outline-none text-lg text-white rounded-lg cursor-pointer border-b-4 border-cta-depth-border hover:border-transparent hover:translate-y-1 transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed"
               disabled={isSubmitting}
             >
               {isSubmitting ? 'در حال ثبت...' : 'ثبت اطلاعات'}

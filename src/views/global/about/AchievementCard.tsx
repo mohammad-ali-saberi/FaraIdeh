@@ -15,7 +15,7 @@ import MedalIcon from '@/components/icons/MedalIcon';
 import type { AchievementType } from '@/types/AchievementType';
 
 const cardClass =
-  'group relative flex h-full flex-col rounded-[26px] border border-[#e9eef7] bg-white p-3 shadow-[0_1px_2px_rgba(16,24,40,0.04),0_14px_34px_-20px_rgba(16,24,40,0.25)] transition-all duration-500 ease-out hover:-translate-y-1.5 hover:border-primary/30 hover:shadow-[0_1px_2px_rgba(16,24,40,0.04),0_30px_55px_-26px_rgba(10,47,182,0.4)]';
+  'group relative flex h-full flex-col rounded-content-card border border-border-subtle bg-white p-3 shadow-content-card transition-all duration-500 ease-out hover:-translate-y-1.5 hover:border-primary/30 hover:shadow-content-card-hover-soft';
 
 const readMoreClass =
   'pointer-events-auto font-iranYekan group/read flex items-center gap-1 text-[11px] font-extrabold text-primary transition-colors duration-300 ease-out hover:text-orange focus-visible:rounded-full focus-visible:ring-2 focus-visible:ring-primary/40 focus-visible:outline-none';
@@ -81,7 +81,7 @@ const AchievementCard = ({ achievement }: { achievement: AchievementType }) => {
       <div className="flex h-full flex-col gap-4 sm:flex-row sm:items-stretch">
         {/* Certificate preview */}
         <div className="relative w-full shrink-0 sm:w-[42%] lg:w-2/5">
-          <div className="relative aspect-[4/3] w-full overflow-hidden rounded-[18px] bg-[#eef4ff] sm:aspect-auto sm:h-full sm:min-h-40">
+          <div className="relative aspect-[4/3] w-full overflow-hidden rounded-content-cover bg-cover-surface sm:aspect-auto sm:h-full sm:min-h-40">
             <Image
               src={photo}
               alt={title}
@@ -91,7 +91,7 @@ const AchievementCard = ({ achievement }: { achievement: AchievementType }) => {
             />
 
             {/* Hairline that follows the rounded corners */}
-            <div className="pointer-events-none absolute inset-0 rounded-[18px] ring-1 ring-black/5" />
+            <div className="pointer-events-none absolute inset-0 rounded-content-cover ring-1 ring-black/5" />
           </div>
 
           {/* Medal seal */}
@@ -101,7 +101,7 @@ const AchievementCard = ({ achievement }: { achievement: AchievementType }) => {
         </div>
 
         {/* Detail */}
-        <div className="relative flex flex-1 flex-col overflow-hidden rounded-[18px] px-2 pt-3 pb-2">
+        <div className="relative flex flex-1 flex-col overflow-hidden rounded-content-cover px-2 pt-3 pb-2">
           {/* Ghost year */}
           <span
             aria-hidden="true"
@@ -115,7 +115,7 @@ const AchievementCard = ({ achievement }: { achievement: AchievementType }) => {
             <span className="font-iranYekan text-xs font-bold text-orange">دستاورد</span>
           </div>
 
-          <h3 className="font-iranYekan relative mt-2.5 text-lg font-extrabold text-[#16205f] transition-colors duration-300 group-hover:text-primary sm:text-xl">
+          <h3 className="font-iranYekan relative mt-2.5 text-lg font-extrabold text-ink transition-colors duration-300 group-hover:text-primary sm:text-xl">
             {title}
           </h3>
 
@@ -123,7 +123,7 @@ const AchievementCard = ({ achievement }: { achievement: AchievementType }) => {
           <div className="relative mt-2">
             <p
               ref={descriptionRef}
-              className="font-iranYekan line-clamp-1 text-sm leading-7 font-medium text-[#7d8fb3]"
+              className="font-iranYekan line-clamp-1 text-sm leading-7 font-medium text-text-description"
             >
               {description}
             </p>
@@ -147,7 +147,7 @@ const AchievementCard = ({ achievement }: { achievement: AchievementType }) => {
             )}
           </div>
 
-          <div className="relative mt-auto flex items-center justify-between gap-3 border-t border-dashed border-[#e6ecf5] pt-3.5">
+          <div className="relative mt-auto flex items-center justify-between gap-3 border-t border-dashed border-divider pt-3.5">
             <span className="font-iranYekan flex items-center gap-1.5 text-xs font-extrabold text-primary">
               مشاهده گواهی
               <ArrowRightIcon
@@ -156,8 +156,8 @@ const AchievementCard = ({ achievement }: { achievement: AchievementType }) => {
               />
             </span>
 
-            <span className="font-yekanBakhFaNum text-xs font-bold text-[#adb8cc]">
-              سال <span className="text-[#16205f]">{year}</span>
+            <span className="font-yekanBakhFaNum text-xs font-bold text-meta-muted">
+              سال <span className="text-ink">{year}</span>
             </span>
           </div>
         </div>
@@ -169,19 +169,19 @@ const AchievementCard = ({ achievement }: { achievement: AchievementType }) => {
         target="_blank"
         rel="noopener noreferrer"
         aria-label={`مشاهده تصویر ${title} در تب جدید`}
-        className="absolute inset-0 z-10 rounded-[26px] focus-visible:ring-2 focus-visible:ring-primary/40 focus-visible:outline-none"
+        className="absolute inset-0 z-10 rounded-content-card focus-visible:ring-2 focus-visible:ring-primary/40 focus-visible:outline-none"
       />
 
       {/* Full description, floating over the card below */}
       {isTruncated && isExpanded && (
         <div ref={popoverRef} className="absolute inset-x-1 top-full z-30 mt-2.5">
-          <div className="rounded-[22px] border border-[#dbe6ff] bg-white/90 p-4 shadow-[0_28px_60px_-24px_rgba(10,47,182,0.55)] ring-1 ring-white/60 backdrop-blur-xl">
+          <div className="rounded-content-link border border-[#dbe6ff] bg-white/90 p-4 shadow-[0_28px_60px_-24px_rgba(10,47,182,0.55)] ring-1 ring-white/60 backdrop-blur-xl">
             <div className="flex items-center gap-2">
               <span className="bg-orange h-1 w-5 rounded-full" />
               <span className="font-iranYekan text-xs font-bold text-orange">توضیحات کامل</span>
             </div>
 
-            <p className="font-iranYekan mt-2.5 max-h-56 overflow-y-auto text-sm leading-7 font-medium text-[#7d8fb3]">
+            <p className="font-iranYekan mt-2.5 max-h-56 overflow-y-auto text-sm leading-7 font-medium text-text-description">
               {description}
             </p>
           </div>

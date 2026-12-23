@@ -24,7 +24,7 @@ const FeedbacksList = ({ feedbacks }: FeedbacksListProps) => {
             width={300}
             height={300}
           />
-          <p className="font-iranYekan text-[#BCBCBC] text-xl">هیچ پیامی ندارید!</p>
+          <p className="font-iranYekan text-text text-xl">هیچ پیامی ندارید!</p>
         </div>
       </div>
     );

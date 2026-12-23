@@ -1,6 +1,7 @@
 'use server';
 
 import { prisma } from '@/libs/prisma';
+import { requireAdmin } from '@/libs/auth';
 
 interface DeleteUserResponse {
   success: boolean;
@@ -8,6 +9,7 @@ interface DeleteUserResponse {
 }
 
 export async function deleteUser(id: number): Promise<DeleteUserResponse> {
+  await requireAdmin();
   try {
     const user = await prisma.user.findUnique({ where: { id } });
 

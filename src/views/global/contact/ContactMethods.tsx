@@ -45,13 +45,13 @@ const methods = [
 ];
 
 const socialChipClass =
-  'gap-2 [&_li>a]:flex [&_li>a]:h-9 [&_li>a]:w-9 [&_li>a]:items-center [&_li>a]:justify-center [&_li>a]:rounded-full [&_li>a]:border [&_li>a]:border-[#e9eef7] [&_li>a]:bg-white [&_li>a]:text-[#16205f] [&_li>a]:transition-all [&_li>a]:duration-300 [&_li>a]:ease-out [&_li>a:hover]:border-primary [&_li>a:hover]:bg-primary [&_li>a:hover]:text-white';
+  'gap-2 [&_li>a]:flex [&_li>a]:h-9 [&_li>a]:w-9 [&_li>a]:items-center [&_li>a]:justify-center [&_li>a]:rounded-full [&_li>a]:border [&_li>a]:border-border-subtle [&_li>a]:bg-white [&_li>a]:text-ink [&_li>a]:transition-all [&_li>a]:duration-300 [&_li>a]:ease-out [&_li>a:hover]:border-primary [&_li>a:hover]:bg-primary [&_li>a:hover]:text-white';
 
 const ContactMethods = () => {
   const socialMedia = useSocialMedia();
 
   return (
-    <div className="rtl h-full rounded-[26px] border border-[#e9eef7] bg-[linear-gradient(180deg,#f7f9fd_0%,#ffffff_100%)] p-5 shadow-[0_1px_2px_rgba(16,24,40,0.04),0_20px_45px_-34px_rgba(16,24,40,0.35)] sm:p-6 lg:p-7">
+    <div className="rtl h-full rounded-content-card border border-border-subtle bg-[linear-gradient(180deg,#f7f9fd_0%,#ffffff_100%)] p-5 shadow-[0_1px_2px_rgba(16,24,40,0.04),0_20px_45px_-34px_rgba(16,24,40,0.35)] sm:p-6 lg:p-7">
       <div className="flex items-center gap-2.5">
         <span className="bg-orange h-1 w-6 rounded-full" />
         <p className="font-iranYekan text-sm font-extrabold text-primary">راه‌های ارتباطی</p>
@@ -73,7 +73,7 @@ const ContactMethods = () => {
             href={href}
             target={key === 'telegram' ? '_blank' : undefined}
             rel={key === 'telegram' ? 'noopener noreferrer' : undefined}
-            className="group flex items-center gap-3.5 rounded-2xl border border-[#e9eef7] bg-white p-3.5 transition-all duration-300 ease-out hover:-translate-y-0.5 hover:border-primary/30 hover:shadow-[0_20px_40px_-30px_rgba(10,47,182,0.65)] sm:p-4"
+            className="group flex items-center gap-3.5 rounded-2xl border border-border-subtle bg-white p-3.5 transition-all duration-300 ease-out hover:-translate-y-0.5 hover:border-primary/30 hover:shadow-[0_20px_40px_-30px_rgba(10,47,182,0.65)] sm:p-4"
           >
             <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-[#f0f5ff]">
               {icon}
@@ -102,7 +102,7 @@ const ContactMethods = () => {
       </div>
 
       {/* Hours and location */}
-      <div className="mt-5 space-y-3 rounded-2xl border border-[#e9eef7] bg-white p-4">
+      <div className="mt-5 space-y-3 rounded-2xl border border-border-subtle bg-white p-4">
         <div className="flex items-start gap-3">
           <ClockIcon className="mt-0.5 shrink-0 text-primary" />
 
@@ -133,7 +133,7 @@ const ContactMethods = () => {
       </div>
 
       {/* Socials */}
-      <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-dashed border-[#e6ecf5] pt-4">
+      <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-dashed border-divider pt-4">
         <p className="font-iranYekan text-xs font-bold text-text-services-about">
           ما را در شبکه‌های اجتماعی دنبال کنید
         </p>

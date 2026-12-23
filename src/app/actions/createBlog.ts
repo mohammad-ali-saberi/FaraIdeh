@@ -1,12 +1,14 @@
 'use server';
 
 import { prisma } from '@/libs/prisma';
+import { requireAdmin } from '@/libs/auth';
 import { CreateBlogInput } from '@/types/BlogsType';
 import { revalidatePath, revalidateTag } from 'next/cache';
 
 import { CACHE_TAGS } from '@/libs/cacheTags';
 
 export async function createBlog(data: CreateBlogInput) {
+  await requireAdmin();
   try {
     // Check if slug already exists
     const existingBlog = await prisma.blogs.findUnique({

@@ -1,7 +1,7 @@
 'use server';
 
 import { prisma } from '@/libs/prisma';
-import { hashPassword } from '@/libs/auth';
+import { hashPassword, requireAdmin } from '@/libs/auth';
 import { createUserSchema } from '@/features/users/userSchema';
 
 interface CreateUserResponse {
@@ -10,6 +10,7 @@ interface CreateUserResponse {
 }
 
 export async function createUser(formData: FormData): Promise<CreateUserResponse> {
+  await requireAdmin();
   try {
     const raw = {
       photo: formData.get('photo') as string,

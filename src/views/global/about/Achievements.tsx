@@ -18,7 +18,7 @@ const Achievements = ({ achievements }: { achievements: AchievementType[] }) => 
         </div>
 
         {!achievements?.length ? (
-          <p className="rtl mt-6 rounded-2xl border border-[#e9eef7] bg-white px-6 py-5 text-center font-iranYekan text-sm font-medium text-[#7d8fb3]">
+          <p className="rtl mt-6 rounded-2xl border border-border-subtle bg-white px-6 py-5 text-center font-iranYekan text-sm font-medium text-text-description">
             دستاوردی ثبت نشده!
           </p>
         ) : (

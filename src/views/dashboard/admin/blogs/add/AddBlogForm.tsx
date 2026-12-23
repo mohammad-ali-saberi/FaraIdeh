@@ -305,9 +305,9 @@ const AddBlogForm = ({ createBlogAction }: AddBlogFormProps) => {
           <button
             type="button"
             onClick={handleAddLabel}
-            className="w-16 h-16 flex items-center outline-none justify-center bg-white shadow-md shadow-[#EDEFF1] rounded-lg cursor-pointer border-2 border-transparent hover:border-[#7D8FB3] hover:bg-transparent transition-all duration-200"
+            className="w-16 h-16 flex items-center outline-none justify-center bg-white shadow-md shadow-control-shadow rounded-lg cursor-pointer border-2 border-transparent hover:border-text-description hover:bg-transparent transition-all duration-200"
           >
-            <PlusIcon size="20" className="text-[#7D8FB3]" />
+            <PlusIcon size="20" className="text-text-description" />
           </button>
 
           {/* Content */}
@@ -328,7 +328,7 @@ const AddBlogForm = ({ createBlogAction }: AddBlogFormProps) => {
 
             <button
               type="submit"
-              className="px-8 py-4 bg-orange font-iranYekan outline-none text-lg text-white rounded-lg cursor-pointer border-b-4 border-[#a33f00] hover:border-transparent hover:translate-y-1 transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed"
+              className="px-8 py-4 bg-orange font-iranYekan outline-none text-lg text-white rounded-lg cursor-pointer border-b-4 border-cta-depth-border hover:border-transparent hover:translate-y-1 transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed"
               disabled={isSubmitting}
             >
               {isSubmitting ? 'در حال ثبت...' : 'ثبت اطلاعات'}

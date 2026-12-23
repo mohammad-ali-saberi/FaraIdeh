@@ -181,7 +181,7 @@ const ProfileEdit = ({ user }: { user: UserType | null }) => {
             <button
               type="submit"
               disabled={!isEditing || isLoading}
-              className="px-8 py-4 bg-orange font-iranYekan outline-none text-lg text-white rounded-lg cursor-pointer border-b-4 border-[#a33f00] hover:border-transparent hover:translate-y-1 transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed disabled:border-[#a33f00] disabled:translate-y-0"
+              className="px-8 py-4 bg-orange font-iranYekan outline-none text-lg text-white rounded-lg cursor-pointer border-b-4 border-cta-depth-border hover:border-transparent hover:translate-y-1 transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed disabled:border-cta-depth-border disabled:translate-y-0"
             >
               {isLoading ? 'در حال ثبت...' : 'ثبت اطلاعات'}
             </button>

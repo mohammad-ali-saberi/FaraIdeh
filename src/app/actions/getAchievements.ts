@@ -1,6 +1,7 @@
 'use server';
 
 import { prisma } from '@/libs/prisma';
+import { requireAdmin } from '@/libs/auth';
 import { AchievementType } from '@/types/AchievementType';
 import type { Achievement } from '@prisma/client';
 import { revalidatePath } from 'next/cache';
@@ -27,6 +28,7 @@ interface DeleteAchievementResult {
 }
 
 export async function deleteAchievement(id: number): Promise<DeleteAchievementResult> {
+  await requireAdmin();
   try {
     // Check if achievement exists
     const achievement = await prisma.achievement.findUnique({
@@ -63,6 +65,7 @@ export async function deleteAchievement(id: number): Promise<DeleteAchievementRe
 }
 
 export async function getAchievementById(id: number): Promise<AchievementType | null> {
+  await requireAdmin();
   try {
     const achievement = await prisma.achievement.findUnique({
       where: { id },

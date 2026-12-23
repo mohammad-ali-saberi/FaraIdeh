@@ -69,7 +69,7 @@ const ProjectsList = ({ projects }: ProjectsListProps) => {
                 width={300}
                 height={300}
               />
-              <p className="font-iranYekan text-[#BCBCBC] text-xl">هیچ پروژه‌ای ایجاد نشده است!</p>
+              <p className="font-iranYekan text-text text-xl">هیچ پروژه‌ای ایجاد نشده است!</p>
             </div>
           ) : (
             projectList.map((project) => {
@@ -117,12 +117,12 @@ const ProjectsList = ({ projects }: ProjectsListProps) => {
                   {/* Detail */}
                   <div className="px-8 pt-7">
                     {/* Title */}
-                    <p className="text-[#6B7A99] font-iranYekan font-extrabold text-2xl line-clamp-1">
+                    <p className="text-meta-ink font-iranYekan font-extrabold text-2xl line-clamp-1">
                       {project.name}
                     </p>
 
                     {/* Description */}
-                    <p className="line-clamp-2 text-[#ADB8CC] font-iranYekan leading-8 mt-3">
+                    <p className="line-clamp-2 text-meta-muted font-iranYekan leading-8 mt-3">
                       {project.description}
                     </p>
                   </div>

@@ -1,7 +1,6 @@
 import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
-import { jwtVerify } from 'jose';
-import { JWT_SECRET } from '@/libs/jwtSecret';
+import { verifyToken } from '@/libs/sessionToken';
 
 /**
  * Maps a protected route prefix to the role required to access it.
@@ -35,8 +34,9 @@ export async function middleware(request: NextRequest) {
   }
 
   try {
-    const verified = await jwtVerify(token, JWT_SECRET);
-    const role = verified.payload.role as string;
+    const verified = await verifyToken(token);
+    if (!verified) return NextResponse.redirect(new URL('/login', request.url));
+    const role = verified.role;
 
     // Check whether the requested route belongs to a role-protected area.
     for (const [route, requiredRole] of Object.entries(roleRoutes)) {

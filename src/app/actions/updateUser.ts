@@ -1,7 +1,7 @@
 'use server';
 
 import { prisma } from '@/libs/prisma';
-import { hashPassword } from '@/libs/auth';
+import { hashPassword, requireAdmin } from '@/libs/auth';
 import { updateUserSchema, UpdateUserInput } from '@/features/users/userSchema';
 
 interface UpdateUserResponse {
@@ -13,6 +13,7 @@ export async function updateUser(
   id: number,
   rawData: UpdateUserInput,
 ): Promise<UpdateUserResponse> {
+  await requireAdmin();
   try {
     const existingTarget = await prisma.user.findUnique({ where: { id } });
 
