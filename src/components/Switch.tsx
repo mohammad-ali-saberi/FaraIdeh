@@ -8,7 +8,7 @@ interface SwitchProps {
 
 const Switch = ({ checked, onChange, label }: SwitchProps) => {
   return (
-    <div className="flex items-center justify-between w-full bg-white rounded-lg shadow-md shadow-[#EDEFF1] px-4 py-4">
+    <div className="flex items-center justify-between w-full bg-white rounded-lg shadow-md shadow-control-shadow px-4 py-4">
       {label && <span className="text-text-description font-iranYekan text-sm">{label}</span>}
 
       <button

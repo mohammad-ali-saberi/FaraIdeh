@@ -13,7 +13,39 @@
   --color-text: #bcbcbc;
   --color-text-information: #acacac;
   --color-text-description: #7d8fb3;
-  --color-text-services-about: #16205f;
+  --color-ink: #16205f;
+  /* Legacy name retained for existing components. */
+  --color-text-services-about: var(--color-ink);
+
+  /* Existing interface colors (design-system v1.0; no palette changes). */
+  --color-cta-icon: #ff8030;
+  --color-cta-icon-hover: #e67329;
+  --color-cta-surface: #2e58d1;
+  --color-ink-muted: #4d5e80;
+  --color-surface-muted: #f6f7fb;
+  --color-decorative-ink: #f7f8fb;
+  --color-border-subtle: #e9eef7;
+  --color-tag-border: #e8eef8;
+  --color-tag-surface: #f5f8fd;
+  --color-meta-muted: #adb8cc;
+  --color-meta-ink: #6b7a99;
+  --color-divider: #e6ecf5;
+  --color-control-shadow: #edeff1;
+  --color-control-disabled-border: #bebebe;
+  --color-hero-overlay: #070707;
+  --color-cta-depth-border: #a33f00;
+  --color-cover-surface: #eef4ff;
+
+  /* Existing content-card shapes and elevation. */
+  --radius-content-card: 26px;
+  --radius-content-link: 22px;
+  --radius-content-cover: 18px;
+  --aspect-content-cover: 16 / 10;
+  --shadow-content-card: 0 1px 2px rgba(16, 24, 40, 0.04), 0 14px 34px -20px rgba(16, 24, 40, 0.25);
+  --shadow-content-card-hover:
+    0 1px 2px rgba(16, 24, 40, 0.04), 0 30px 55px -26px rgba(10, 47, 182, 0.45);
+  --shadow-content-card-hover-soft:
+    0 1px 2px rgba(16, 24, 40, 0.04), 0 30px 55px -26px rgba(10, 47, 182, 0.4);
 
   /* Fonts */
   --font-iranYekan: var(--font-iranYekan), system-ui, sans-serif;
@@ -25,6 +57,17 @@
   /* Animations (Modal) */
   --animate-modal-backdrop: modalBackdrop 0.2s ease-out;
   --animate-modal-content: modalContent 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* Inline section label styles use these variables even without a utility class. */
+@theme static {
+  --color-section-label-orange: #ff6633;
+  --color-section-label-orange-bg: #fff0eb;
+  --color-section-label-blue: #3361ff;
+  --color-section-label-blue-bg: #ebf0ff;
+  --color-section-label-contact-bg: #dfe5f6;
+  --color-section-label-green: #34c759;
+  --color-section-label-green-bg: #eafaec;
 }
 
 /* ==========================================================================

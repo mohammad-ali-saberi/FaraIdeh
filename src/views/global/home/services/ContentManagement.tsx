@@ -8,7 +8,7 @@ const ContentManagement = () => {
         <ContentManagementIcon fill="#3898FC" />
       </div>
 
-      <h3 className="text-[#343434] font-iranYekan font-semibold text-lg sm:text-xl mt-4 sm:mt-5">
+      <h3 className="text-text-link font-iranYekan font-semibold text-lg sm:text-xl mt-4 sm:mt-5">
         مدیریت محتوا
       </h3>
       <p className="text-[#808080] font-iranYekan mt-2 sm:mt-3 leading-6 sm:leading-7 text-justify rtl text-sm sm:text-base">

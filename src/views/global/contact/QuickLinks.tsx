@@ -53,7 +53,7 @@ const QuickLinks = () => {
             <Link
               key={href}
               href={href}
-              className="group relative flex flex-col overflow-hidden rounded-[24px] border border-[#e9eef7] bg-white p-5 transition-all duration-300 ease-out hover:-translate-y-1 hover:border-primary/30 hover:shadow-[0_1px_2px_rgba(16,24,40,0.04),0_26px_48px_-30px_rgba(10,47,182,0.55)] sm:p-6"
+              className="group relative flex flex-col overflow-hidden rounded-[24px] border border-border-subtle bg-white p-5 transition-all duration-300 ease-out hover:-translate-y-1 hover:border-primary/30 hover:shadow-[0_1px_2px_rgba(16,24,40,0.04),0_26px_48px_-30px_rgba(10,47,182,0.55)] sm:p-6"
             >
               <span className="bg-primary/5 group-hover:bg-primary/8 pointer-events-none absolute -top-10 -left-10 h-28 w-28 rounded-full transition-colors duration-300" />
 

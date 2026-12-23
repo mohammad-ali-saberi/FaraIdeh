@@ -31,7 +31,7 @@ const deliverables = [
 ];
 
 const secondaryCtaClass =
-  'font-iranYekan flex w-full items-center justify-center rounded-full border border-[#e9eef7] bg-white px-8 py-3.5 font-extrabold text-primary transition-all duration-300 ease-out hover:-translate-y-0.5 hover:border-primary hover:bg-primary hover:text-white hover:shadow-[0_16px_30px_-18px_rgba(10,47,182,0.8)] focus-visible:ring-2 focus-visible:ring-primary/40 focus-visible:outline-none sm:w-auto';
+  'font-iranYekan flex w-full items-center justify-center rounded-full border border-border-subtle bg-white px-8 py-3.5 font-extrabold text-primary transition-all duration-300 ease-out hover:-translate-y-0.5 hover:border-primary hover:bg-primary hover:text-white hover:shadow-[0_16px_30px_-18px_rgba(10,47,182,0.8)] focus-visible:ring-2 focus-visible:ring-primary/40 focus-visible:outline-none sm:w-auto';
 
 const primaryCtaClass =
   'font-iranYekan flex w-full items-center justify-center rounded-full bg-primary px-8 py-3.5 font-extrabold text-white transition-all duration-300 ease-out hover:-translate-y-0.5 hover:brightness-110 hover:shadow-[0_16px_30px_-16px_rgba(10,47,182,0.9)] focus-visible:ring-2 focus-visible:ring-primary/40 focus-visible:outline-none sm:w-auto';
@@ -43,8 +43,8 @@ const Services = () => {
       className="rtl relative mt-8 bg-[linear-gradient(180deg,#f7f9fd_0%,#ffffff_100%)] py-10 lg:mt-14 lg:py-16 xl:mt-20"
     >
       {/* Hints of light blue on the inside, so the grey block reads as a panel */}
-      <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-[#e9eef7]" />
-      <div className="pointer-events-none absolute inset-x-0 bottom-0 h-px bg-[#e9eef7]" />
+      <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-border-subtle" />
+      <div className="pointer-events-none absolute inset-x-0 bottom-0 h-px bg-border-subtle" />
 
       <Container>
         <div className="flex flex-col items-start">
@@ -62,7 +62,7 @@ const Services = () => {
               {services.map(({ Icon, title }) => (
                 <div
                   key={title}
-                  className="group relative flex items-center gap-3.5 overflow-hidden rounded-[22px] border border-[#e9eef7] bg-white p-3.5 pr-5 shadow-[0_1px_2px_rgba(16,24,40,0.04)] transition-all duration-500 ease-out hover:-translate-y-1 hover:border-primary/30 hover:shadow-[0_24px_45px_-30px_rgba(10,47,182,0.6)] sm:p-4 sm:pr-6"
+                  className="group relative flex items-center gap-3.5 overflow-hidden rounded-content-link border border-border-subtle bg-white p-3.5 pr-5 shadow-[0_1px_2px_rgba(16,24,40,0.04)] transition-all duration-500 ease-out hover:-translate-y-1 hover:border-primary/30 hover:shadow-[0_24px_45px_-30px_rgba(10,47,182,0.6)] sm:p-4 sm:pr-6"
                 >
                   {/* Icon tile */}
                   <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-[#f0f5ff] text-text-services-about transition-colors duration-500 ease-out group-hover:bg-primary group-hover:text-white">
@@ -92,7 +92,7 @@ const Services = () => {
 
           {/* How we work */}
           <div className="w-full lg:w-1/2">
-            <div className="rounded-[26px] border border-[#e9eef7] bg-white p-5 shadow-[0_1px_2px_rgba(16,24,40,0.04),0_20px_45px_-34px_rgba(16,24,40,0.35)] lg:p-6">
+            <div className="rounded-content-card border border-border-subtle bg-white p-5 shadow-[0_1px_2px_rgba(16,24,40,0.04),0_20px_45px_-34px_rgba(16,24,40,0.35)] lg:p-6">
               <div className="flex items-center gap-2.5">
                 <span className="bg-orange h-1 w-6 rounded-full" />
                 <p className="font-iranYekan text-sm font-bold text-primary">آنچه انجام می‌دهیم</p>
@@ -146,7 +146,7 @@ const Services = () => {
                 ))}
               </ul>
 
-              <p className="font-iranYekan mt-4 border-t border-dashed border-[#e6ecf5] pt-4 text-sm leading-7 text-text-description lg:text-base">
+              <p className="font-iranYekan mt-4 border-t border-dashed border-divider pt-4 text-sm leading-7 text-text-description lg:text-base">
                 همراه با <span className="font-extrabold text-text-services-about">مستندات</span>{' '}
                 کامل و <span className="font-extrabold text-text-services-about">پشتیبانی</span>، تا
                 مطمئن شویم شما برای قدم بعدی آماده‌اید.

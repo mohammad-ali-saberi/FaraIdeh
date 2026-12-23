@@ -49,7 +49,7 @@ const HeroSection = () => {
           {/* Visual */}
           <div className="hidden w-full lg:block lg:w-[44%]">
             <div className="relative mx-auto aspect-square w-full max-w-[420px]">
-              <div className="absolute inset-0 rounded-[44px] border border-[#e9eef7] bg-[linear-gradient(160deg,#f4f8ff_0%,#ffffff_62%)]" />
+              <div className="absolute inset-0 rounded-[44px] border border-border-subtle bg-[linear-gradient(160deg,#f4f8ff_0%,#ffffff_62%)]" />
               <div className="pointer-events-none absolute -top-6 -right-6 h-40 w-40 rounded-full bg-primary/10 blur-2xl" />
               <div className="pointer-events-none absolute -bottom-8 -left-6 h-44 w-44 rounded-full bg-orange/10 blur-2xl" />
 
@@ -58,7 +58,7 @@ const HeroSection = () => {
               </div>
 
               {/* Live status */}
-              <div className="absolute top-8 right-7 flex items-center gap-2.5 rounded-2xl border border-[#e9eef7] bg-white/90 px-3.5 py-2.5 shadow-[0_14px_30px_-22px_rgba(16,24,40,0.55)] backdrop-blur-md">
+              <div className="absolute top-8 right-7 flex items-center gap-2.5 rounded-2xl border border-border-subtle bg-white/90 px-3.5 py-2.5 shadow-[0_14px_30px_-22px_rgba(16,24,40,0.55)] backdrop-blur-md">
                 <span className="relative flex h-2.5 w-2.5">
                   <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-green-400 opacity-70" />
                   <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-green-500" />
@@ -69,7 +69,7 @@ const HeroSection = () => {
               </div>
 
               {/* Response promise */}
-              <div className="absolute bottom-8 left-7 rounded-2xl border border-[#e9eef7] bg-white/90 px-4 py-3 shadow-[0_14px_30px_-22px_rgba(16,24,40,0.55)] backdrop-blur-md">
+              <div className="absolute bottom-8 left-7 rounded-2xl border border-border-subtle bg-white/90 px-4 py-3 shadow-[0_14px_30px_-22px_rgba(16,24,40,0.55)] backdrop-blur-md">
                 <p className="font-iranYekan text-[11px] text-text-description">زمان پاسخ‌دهی</p>
                 <p className="font-iranYekan mt-1 text-sm font-extrabold text-text-services-about">
                   {CONTACT_INFO.responseTime}

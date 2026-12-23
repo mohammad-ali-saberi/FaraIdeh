@@ -102,9 +102,7 @@ const TeamMembersList = ({ teamMembers, onDelete }: TeamMembersListProps) => {
                 width={300}
                 height={300}
               />
-              <p className="font-iranYekan text-[#BCBCBC] text-xl">
-                هیچ عضوی در تیم ایجاد نشده است!
-              </p>
+              <p className="font-iranYekan text-text text-xl">هیچ عضوی در تیم ایجاد نشده است!</p>
             </div>
           ) : (
             memberList.map((member) => (
@@ -128,12 +126,12 @@ const TeamMembersList = ({ teamMembers, onDelete }: TeamMembersListProps) => {
                 {/* Detail */}
                 <div className="px-6 pt-5">
                   {/* Full Name */}
-                  <p className="text-[#6B7A99] font-iranYekan font-extrabold text-2xl line-clamp-1">
+                  <p className="text-meta-ink font-iranYekan font-extrabold text-2xl line-clamp-1">
                     {member.fullName}
                   </p>
 
                   {/* Job Titles */}
-                  <p className="line-clamp-1 text-[#ADB8CC] font-iranYekan leading-8 mt-2">
+                  <p className="line-clamp-1 text-meta-muted font-iranYekan leading-8 mt-2">
                     {member.jobTitles.length > 0 ? member.jobTitles.join(' • ') : 'بدون عنوان شغلی'}
                   </p>
                 </div>
@@ -246,7 +244,7 @@ const TeamMembersList = ({ teamMembers, onDelete }: TeamMembersListProps) => {
           },
         ]}
       >
-        <p className="font-iranYekan text-[#ADB8CC] leading-8">
+        <p className="font-iranYekan text-meta-muted leading-8">
           آیا از حذف این عضو تیم اطمینان دارید؟ این عملیات قابل بازگشت نیست.
         </p>
       </Modal>

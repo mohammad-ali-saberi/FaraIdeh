@@ -24,7 +24,7 @@ interface IHeroSectionProps {
 }
 
 const navButtonClass =
-  'flex h-11 w-11 lg:h-12 lg:w-12 items-center justify-center rounded-full border border-[#e9eef7] bg-white text-[#16205f] shadow-[0_10px_24px_-18px_rgba(16,24,40,0.6)] cursor-pointer transition-all duration-300 ease-out hover:border-primary hover:bg-primary hover:text-white hover:shadow-[0_12px_28px_-12px_rgba(10,47,182,0.7)] active:scale-95 disabled:pointer-events-none disabled:border-[#e9eef7] disabled:bg-white disabled:text-[#adb8cc] disabled:shadow-none disabled:opacity-50';
+  'flex h-11 w-11 lg:h-12 lg:w-12 items-center justify-center rounded-full border border-border-subtle bg-white text-ink shadow-[0_10px_24px_-18px_rgba(16,24,40,0.6)] cursor-pointer transition-all duration-300 ease-out hover:border-primary hover:bg-primary hover:text-white hover:shadow-[0_12px_28px_-12px_rgba(10,47,182,0.7)] active:scale-95 disabled:pointer-events-none disabled:border-border-subtle disabled:bg-white disabled:text-meta-muted disabled:shadow-none disabled:opacity-50';
 
 const NavChevron = ({ direction }: { direction: 'prev' | 'next' }) => (
   <svg
@@ -120,9 +120,9 @@ const HeroSection = ({ latestBlogs }: IHeroSectionProps) => {
             </button>
 
             {/* Page Indicator */}
-            <p className="font-yekanBakhFaNum mr-1 text-sm font-semibold text-[#adb8cc]">
-              <span className="text-[#16205f]">{String(activeIndex + 1).padStart(2, '0')}</span>
-              <span className="mx-1.5 text-[#e9eef7]">/</span>
+            <p className="font-yekanBakhFaNum mr-1 text-sm font-semibold text-meta-muted">
+              <span className="text-ink">{String(activeIndex + 1).padStart(2, '0')}</span>
+              <span className="mx-1.5 text-border-subtle">/</span>
               <span>{String(latestBlogs.length).padStart(2, '0')}</span>
             </p>
           </div>

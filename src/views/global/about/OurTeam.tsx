@@ -3,6 +3,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 
 // Components
+import ContentCard, { contentCardStyles } from '@/components/ui/ContentCard';
 import Container from '@/components/Container';
 import LargeLabel from '@/components/LargeLabel';
 import SmallLabel from '@/components/SmallLabel';
@@ -17,7 +18,7 @@ import TeamMemberCardDecoration from '@/components/icons/SVG/TeamMemberCardDecor
 import { TeamMemberType } from '@/types/TeamMemberType';
 
 const socialChipClass =
-  'flex h-9 w-9 items-center justify-center rounded-full border border-white/25 bg-white/15 text-white backdrop-blur-md transition-all duration-300 ease-out hover:bg-white hover:text-[#16205f] focus-visible:ring-2 focus-visible:ring-white/70 focus-visible:outline-none';
+  'flex h-9 w-9 items-center justify-center rounded-full border border-white/25 bg-white/15 text-white backdrop-blur-md transition-all duration-300 ease-out hover:bg-white hover:text-ink focus-visible:ring-2 focus-visible:ring-white/70 focus-visible:outline-none';
 
 const resumeChipClass =
   'font-iranYekan flex h-9 items-center gap-1.5 rounded-full bg-orange px-3 text-xs font-extrabold text-white shadow-[0_10px_22px_-12px_rgba(255,99,0,0.9)] transition-all duration-300 ease-out hover:bg-white hover:text-orange focus-visible:ring-2 focus-visible:ring-white/70 focus-visible:outline-none';
@@ -32,9 +33,9 @@ const TeamMemberCard = ({ member, priority }: { member: TeamMemberType; priority
   const jobTitles = member.jobTitles?.length ? member.jobTitles.join(' • ') : 'عضو تیم فراایده';
 
   return (
-    <div className="group relative flex h-full flex-col overflow-hidden rounded-[26px] border border-[#e9eef7] bg-white p-3 shadow-[0_1px_2px_rgba(16,24,40,0.04),0_14px_34px_-20px_rgba(16,24,40,0.25)] transition-all duration-500 ease-out hover:-translate-y-1.5 hover:border-primary/30 hover:shadow-[0_1px_2px_rgba(16,24,40,0.04),0_30px_55px_-26px_rgba(10,47,182,0.4)]">
+    <ContentCard variant="team">
       {/* Portrait */}
-      <div className="relative aspect-[4/5] w-full shrink-0 overflow-hidden rounded-[18px] bg-[#eef4ff]">
+      <div className="relative aspect-[4/5] w-full shrink-0 overflow-hidden rounded-content-cover bg-cover-surface">
         <Image
           src={member.photo}
           alt={member.fullName}
@@ -45,7 +46,7 @@ const TeamMemberCard = ({ member, priority }: { member: TeamMemberType; priority
         />
 
         {/* Hairline that follows the rounded corners */}
-        <div className="pointer-events-none absolute inset-0 rounded-[18px] ring-1 ring-black/5" />
+        <div className={contentCardStyles.hairline} />
 
         {/* Socials and resume */}
         {(socials.length > 0 || member.resumeFile) && (
@@ -93,15 +94,11 @@ const TeamMemberCard = ({ member, priority }: { member: TeamMemberType; priority
       <div className="rtl relative flex flex-1 flex-col px-2 pt-5 pb-3">
         <div className="bg-orange h-1 w-9 rounded-full" />
 
-        <h3 className="font-iranYekan mt-3 text-lg font-extrabold text-[#16205f] transition-colors duration-300 group-hover:text-primary sm:text-xl">
-          {member.fullName}
-        </h3>
+        <h3 className={`${contentCardStyles.heading} mt-3`}>{member.fullName}</h3>
 
-        <p className="font-iranYekan mt-2 line-clamp-2 text-sm leading-7 font-medium text-[#7d8fb3]">
-          {jobTitles}
-        </p>
+        <p className={contentCardStyles.summary}>{jobTitles}</p>
       </div>
-    </div>
+    </ContentCard>
   );
 };
 
@@ -110,7 +107,7 @@ const OurTeam = ({ members }: { members: TeamMemberType[] }) => {
     <div className="relative w-full" id="ourteam">
       <Container>
         <div className="relative w-full flex flex-col items-center justify-center mt-10 sm:mt-16 md:mt-20 rtl">
-          <SmallLabel title="OUR TEAM" color="#FF6633" bgColor="#FFF0EB" />
+          <SmallLabel title="OUR TEAM" variant="orange" />
           <LargeLabel label="OUR TEAM" subLabel="تیم فراایده" />
 
           <p className="text-text-description text-center font-iranYekan leading-5 sm:leading-8 px-4 sm:px-12 md:px-24 lg:px-48 xl:px-96 rtl mt-2 font-light sm:font-medium lg:-mt-8 text-xs sm:text-base">
@@ -120,7 +117,7 @@ const OurTeam = ({ members }: { members: TeamMemberType[] }) => {
 
           <div className="grid w-full grid-cols-1 gap-6 mt-10 lg:mt-16 lg:grid-cols-2 lg:gap-8 xl:grid-cols-3">
             {members?.length === 0 && (
-              <div className="col-span-full rounded-2xl border border-[#e9eef7] bg-white px-6 py-5 text-center font-iranYekan text-sm font-medium text-[#7d8fb3]">
+              <div className="col-span-full rounded-2xl border border-border-subtle bg-white px-6 py-5 text-center font-iranYekan text-sm font-medium text-text-description">
                 هنوز عضوی ثبت نشده است.
               </div>
             )}
