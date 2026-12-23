@@ -1,12 +1,14 @@
 'use server';
 
 import { prisma } from '@/libs/prisma';
+import { requireAdmin } from '@/libs/auth';
 import { UpdateTeamMemberInput, UpdateTeamMemberResponse } from '@/types/TeamMemberType';
 import { revalidatePath } from 'next/cache';
 
 export async function updateTeamMember(
   data: UpdateTeamMemberInput,
 ): Promise<UpdateTeamMemberResponse> {
+  await requireAdmin();
   try {
     // Validation
     if (!data.photo || !data.photo.trim()) {

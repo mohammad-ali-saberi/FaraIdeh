@@ -1,5 +1,6 @@
 'use server';
 import { prisma } from '@/libs/prisma';
+import { requireAdmin } from '@/libs/auth';
 import { DashboardStats } from '@/types/DashboardStatsType';
 import { getTotalPageViews } from './trackPageView';
 
@@ -7,6 +8,7 @@ import { getTotalPageViews } from './trackPageView';
  * Fetches all statistics needed for the admin dashboard
  */
 export async function getDashboardStats(): Promise<DashboardStats> {
+  await requireAdmin();
   try {
     const [teamMembers, projects, blogs, orders, contacts, totalViews] = await Promise.all([
       // Total number of team members

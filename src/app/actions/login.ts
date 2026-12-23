@@ -1,6 +1,6 @@
 'use server';
 
-import { comparePassword, createToken, setAuthCookie } from '@/libs/auth';
+import { comparePassword, createToken, isUserRole, setAuthCookie } from '@/libs/auth';
 import { prisma } from '@/libs/prisma';
 import { checkRateLimit, recordFailedAttempt, clearFailedAttempts } from '@/libs/rateLimit';
 import { redirect } from 'next/navigation';
@@ -44,7 +44,7 @@ export async function loginUser(username: string, password: string): Promise<Log
       };
     }
 
-    if (!user.isActive) {
+    if (!user.isActive || !isUserRole(user.role)) {
       return {
         success: false,
         message: 'حساب کاربری شما غیرفعال است',

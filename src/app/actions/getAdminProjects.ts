@@ -1,4 +1,5 @@
 import { prisma } from '@/libs/prisma';
+import { requireAdmin } from '@/libs/auth';
 import { AdminProject } from '@/types/ProjectsType';
 import { unstable_noStore as noStore } from 'next/cache';
 import 'server-only';
@@ -8,6 +9,7 @@ import 'server-only';
  * Ordered by createdAt desc for newest first
  */
 export async function getAdminProjects(): Promise<AdminProject[]> {
+  await requireAdmin();
   noStore();
 
   const projects = await prisma.project.findMany({

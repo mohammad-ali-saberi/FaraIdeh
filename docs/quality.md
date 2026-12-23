@@ -4,7 +4,7 @@
 
 - ESLint (Next core-web-vitals and TypeScript config), Prettier, TypeScript strict mode.
 - Husky pre-commit runs lint-staged and pnpm typecheck; commit-msg runs commitlint.
-- The repository does not yet define an application test script or checked-in application CI workflow at the reviewed baseline. GitHub security features are separate from functional CI.
+- The repository defines `pnpm test:auth` for focused authorization boundary regression tests with synthetic records and mocked database/framework access. There is not yet a checked-in application CI workflow; GitHub security features are separate from functional CI.
 
 ## Every PR
 
@@ -14,6 +14,7 @@ Run the following from the repository root against a disposable local/preview en
 pnpm install --frozen-lockfile
 pnpm lint
 pnpm typecheck
+pnpm test:auth
 pnpm exec prettier --check .
 pnpm build
 ```
@@ -22,21 +23,21 @@ If existing formatting drift blocks a full check, report the baseline and format
 
 ## Manual acceptance matrix
 
-| Area | Minimum checks |
-| --- | --- |
-| Public routes | Home, about, projects, blogs/blog detail, contact, order form and terms load; navigation/back work; empty content handled |
-| Projects/blogs | Active/published visibility, filtering, approved images/links, missing item state, view counters and cache refresh after edits |
-| Submissions | Valid form, missing/invalid input, server failure, pending state, no duplicate submits, confirmation in Persian |
-| Admin/auth | Authorized login/logout; anonymous and wrong-role access denied; protected CRUD and validation; confirm destructive actions |
-| Accessibility | Semantic headings, visible focus, Tab/Shift+Tab, accessible controls and dialogs, labeled fields/errors, contrast, reduced motion; screen reader spot check |
-| Responsive UI | 320/360/640/768/1024/1280/1536px; RTL/mixed-language content; no clipping/horizontal overflow; mobile touch controls |
-| SEO | Correct title/description, canonical and OG; sitemap/robots reviewed; private paths excluded |
-| Performance | Image sizes/optimization, no unnecessary client boundary or request waterfall; review Lighthouse and compare relevant baseline |
-| Database | Migration reviewed and tested; existing data preserved; rollback/recovery plan |
+| Area           | Minimum checks                                                                                                                                              |
+| -------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Public routes  | Home, about, projects, blogs/blog detail, contact, order form and terms load; navigation/back work; empty content handled                                   |
+| Projects/blogs | Active/published visibility, filtering, approved images/links, missing item state, view counters and cache refresh after edits                              |
+| Submissions    | Valid form, missing/invalid input, server failure, pending state, no duplicate submits, confirmation in Persian                                             |
+| Admin/auth     | Authorized login/logout; anonymous and wrong-role access denied; protected CRUD and validation; confirm destructive actions                                 |
+| Accessibility  | Semantic headings, visible focus, Tab/Shift+Tab, accessible controls and dialogs, labeled fields/errors, contrast, reduced motion; screen reader spot check |
+| Responsive UI  | 320/360/640/768/1024/1280/1536px; RTL/mixed-language content; no clipping/horizontal overflow; mobile touch controls                                        |
+| SEO            | Correct title/description, canonical and OG; sitemap/robots reviewed; private paths excluded                                                                |
+| Performance    | Image sizes/optimization, no unnecessary client boundary or request waterfall; review Lighthouse and compare relevant baseline                              |
+| Database       | Migration reviewed and tested; existing data preserved; rollback/recovery plan                                                                              |
 
 Suggested accessibility target: WCAG 2.2 AA; suggested performance targets for representative public pages on real traffic (75th percentile): LCP ≤2.5s, INP ≤200ms, CLS ≤0.1. These are targets, not current measured claims. Use lab data as a regression signal, not a substitute for field data.
 
-## Proposed automated tests (separate PRs)
+## Remaining automated tests (separate PRs)
 
 1. Add unit tests for pure URL/phone/date helpers, Zod schemas and domain rules (Vitest or equivalent, choose and pin in a dedicated PR).
 2. Add integration tests for validation, authorization, public filters, mutations/invalidation, and migrations with an isolated PostgreSQL database and synthetic seed records.

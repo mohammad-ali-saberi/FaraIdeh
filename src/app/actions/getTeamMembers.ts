@@ -1,6 +1,7 @@
 'use server';
 
 import { prisma } from '@/libs/prisma';
+import { requireAdmin } from '@/libs/auth';
 import { AdminTeamMember, TeamMemberType } from '@/types/TeamMemberType';
 import type { TeamMember } from '@prisma/client';
 
@@ -22,6 +23,7 @@ export async function getTeamMembers(): Promise<TeamMemberType[]> {
 }
 
 export async function getTeamMemberById(id: number): Promise<AdminTeamMember | null> {
+  await requireAdmin();
   try {
     const member = await prisma.teamMember.findUnique({
       where: { id },

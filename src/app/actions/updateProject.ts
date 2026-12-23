@@ -1,12 +1,14 @@
 'use server';
 
 import { prisma } from '@/libs/prisma';
+import { requireAdmin } from '@/libs/auth';
 import { UpdateProjectInput, UpdateProjectResponse } from '@/types/ProjectsType';
 import { revalidatePath, revalidateTag } from 'next/cache';
 
 import { CACHE_TAGS } from '@/libs/cacheTags';
 
 export async function updateProject(data: UpdateProjectInput): Promise<UpdateProjectResponse> {
+  await requireAdmin();
   try {
     // Validation
     if (!data.name || !data.description || !data.category) {
