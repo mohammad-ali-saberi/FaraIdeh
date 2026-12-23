@@ -113,13 +113,13 @@ const SelectCategory = ({ selectedCategories, onCategoriesChange }: SelectCatego
                     <div
                       className={`w-6 h-6 rounded transition-all duration-200 flex items-center justify-center ${
                         isChecked
-                          ? 'bg-[#FF6300]/42 border-2 border-[#FF6300]'
+                          ? 'bg-orange/42 border-2 border-orange'
                           : 'bg-white border-2 border-[#BBBBBB]'
                       }`}
                     >
                       {isChecked && (
                         <svg
-                          className="w-4 h-4 text-[#FF6300]"
+                          className="w-4 h-4 text-orange"
                           fill="none"
                           strokeLinecap="round"
                           strokeLinejoin="round"

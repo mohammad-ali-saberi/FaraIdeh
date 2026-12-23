@@ -92,7 +92,7 @@ export default function ContentEditor({ value, onChange, height = 450 }: IConten
           className={`flex items-start justify-start pr-4 w-full bg-white rounded-lg transition ring-0
             focus-within:ring-2 focus-within:ring-blue-500
             focus-within:ring-offset-2 focus-within:ring-offset-white
-            focus-within:shadow-lg opacity-100 shadow-md shadow-[#EDEFF1]`}
+            focus-within:shadow-lg opacity-100 shadow-md shadow-control-shadow`}
         >
           <div className="relative w-full pr-3 pt-3">
             <textarea
@@ -109,7 +109,7 @@ export default function ContentEditor({ value, onChange, height = 450 }: IConten
       {/* Preview Tab */}
       {tab === 'preview' && (
         <div
-          className="w-full bg-white rounded-lg shadow-md shadow-[#EDEFF1] px-8 py-5 overflow-auto font-iranYekan"
+          className="w-full bg-white rounded-lg shadow-md shadow-control-shadow px-8 py-5 overflow-auto font-iranYekan"
           style={{ height: `${height}px` }}
           dangerouslySetInnerHTML={{
             __html: renderMarkdown(value) || '<p style="color: #999;">هنوز محتوایی وارد نشده</p>',

@@ -33,7 +33,7 @@ const quickLinks = [
 ];
 
 const socialChipClass =
-  'flex-wrap [&_li>a]:flex [&_li>a]:h-11 [&_li>a]:w-11 [&_li>a]:items-center [&_li>a]:justify-center [&_li>a]:rounded-full [&_li>a]:border [&_li>a]:border-white/15 [&_li>a]:bg-white/10 [&_li>a]:text-white [&_li>a]:backdrop-blur-md [&_li>a]:transition-all [&_li>a]:duration-300 [&_li>a]:ease-out [&_li>a:hover]:-translate-y-1 [&_li>a:hover]:border-white/40 [&_li>a:hover]:bg-white [&_li>a:hover]:text-[#16205f]';
+  'flex-wrap [&_li>a]:flex [&_li>a]:h-11 [&_li>a]:w-11 [&_li>a]:items-center [&_li>a]:justify-center [&_li>a]:rounded-full [&_li>a]:border [&_li>a]:border-white/15 [&_li>a]:bg-white/10 [&_li>a]:text-white [&_li>a]:backdrop-blur-md [&_li>a]:transition-all [&_li>a]:duration-300 [&_li>a]:ease-out [&_li>a:hover]:-translate-y-1 [&_li>a:hover]:border-white/40 [&_li>a:hover]:bg-white [&_li>a:hover]:text-ink';
 
 const columnTitleClass = 'font-iranYekan relative pb-3 text-lg font-extrabold text-white';
 

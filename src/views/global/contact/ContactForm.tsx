@@ -15,10 +15,10 @@ import { CONTACT_MESSAGE_MAX_LENGTH } from '@/libs/contactInfo';
 // Utils
 import { normalizePhoneInput } from '@/utils/normalizePhoneInput';
 
-const labelClass = 'font-iranYekan mb-1.5 block text-xs font-bold text-[#16205f]';
+const labelClass = 'font-iranYekan mb-1.5 block text-xs font-bold text-ink';
 
 const fieldClass =
-  'font-iranYekan w-full rounded-2xl border border-[#e4ebf5] bg-[#fbfcfe] px-4 py-3.5 text-sm text-[#16205f] outline-none transition-all duration-200 placeholder:text-[#a9b6cc] focus:border-primary focus:bg-white focus:ring-2 focus:ring-primary/15 disabled:cursor-not-allowed disabled:opacity-60';
+  'font-iranYekan w-full rounded-2xl border border-[#e4ebf5] bg-[#fbfcfe] px-4 py-3.5 text-sm text-ink outline-none transition-all duration-200 placeholder:text-[#a9b6cc] focus:border-primary focus:bg-white focus:ring-2 focus:ring-primary/15 disabled:cursor-not-allowed disabled:opacity-60';
 
 const fieldErrorClass = 'border-red-300 bg-red-50/40 focus:border-red-400 focus:ring-red-100';
 
@@ -106,7 +106,7 @@ const ContactForm = () => {
 
       <div
         id="contact-form"
-        className="rtl flex h-full scroll-mt-28 flex-col rounded-[26px] border border-[#e9eef7] bg-white p-5 shadow-[0_1px_2px_rgba(16,24,40,0.04),0_20px_45px_-34px_rgba(16,24,40,0.35)] sm:p-6 lg:p-7"
+        className="rtl flex h-full scroll-mt-28 flex-col rounded-content-card border border-border-subtle bg-white p-5 shadow-[0_1px_2px_rgba(16,24,40,0.04),0_20px_45px_-34px_rgba(16,24,40,0.35)] sm:p-6 lg:p-7"
       >
         <div className="flex items-center gap-2.5">
           <span className="bg-orange h-1 w-6 rounded-full" />

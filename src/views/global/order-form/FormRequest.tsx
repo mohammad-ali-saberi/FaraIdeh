@@ -93,7 +93,7 @@ const FormRequest = ({ onSubmit, isSubmitting }: FormRequestProps) => {
 
         {/* Name */}
         <div
-          className="flex items-center justify-center pr-3 w-full bg-white rounded-lg shadow-md shadow-[#EDEFF1] transition ring-0
+          className="flex items-center justify-center pr-3 w-full bg-white rounded-lg shadow-md shadow-control-shadow transition ring-0
             focus-within:ring-2 focus-within:ring-blue-500
             focus-within:ring-offset-2 focus-within:ring-offset-white
             focus-within:shadow-lg"
@@ -132,7 +132,7 @@ const FormRequest = ({ onSubmit, isSubmitting }: FormRequestProps) => {
 
         {/* Family */}
         <div
-          className="flex items-center justify-center pr-3 w-full bg-white rounded-lg shadow-md shadow-[#EDEFF1] transition ring-0
+          className="flex items-center justify-center pr-3 w-full bg-white rounded-lg shadow-md shadow-control-shadow transition ring-0
             focus-within:ring-2 focus-within:ring-blue-500
             focus-within:ring-offset-2 focus-within:ring-offset-white
             focus-within:shadow-lg"
@@ -171,7 +171,7 @@ const FormRequest = ({ onSubmit, isSubmitting }: FormRequestProps) => {
 
         {/* Phone Number */}
         <div
-          className="flex items-center justify-center pr-3 w-full bg-white rounded-lg shadow-md shadow-[#EDEFF1] transition ring-0
+          className="flex items-center justify-center pr-3 w-full bg-white rounded-lg shadow-md shadow-control-shadow transition ring-0
             focus-within:ring-2 focus-within:ring-blue-500
             focus-within:ring-offset-2 focus-within:ring-offset-white
             focus-within:shadow-lg"
@@ -213,7 +213,7 @@ const FormRequest = ({ onSubmit, isSubmitting }: FormRequestProps) => {
 
         {/* Email */}
         <div
-          className="flex items-center justify-center pr-3 w-full bg-white rounded-lg shadow-md shadow-[#EDEFF1] transition ring-0
+          className="flex items-center justify-center pr-3 w-full bg-white rounded-lg shadow-md shadow-control-shadow transition ring-0
             focus-within:ring-2 focus-within:ring-blue-500
             focus-within:ring-offset-2 focus-within:ring-offset-white
             focus-within:shadow-lg"
@@ -251,7 +251,7 @@ const FormRequest = ({ onSubmit, isSubmitting }: FormRequestProps) => {
 
         {/* Message */}
         <div
-          className="flex items-start pr-3 w-full bg-white rounded-lg shadow-md shadow-[#EDEFF1] transition ring-0
+          className="flex items-start pr-3 w-full bg-white rounded-lg shadow-md shadow-control-shadow transition ring-0
             focus-within:ring-2 focus-within:ring-blue-500
             focus-within:ring-offset-2 focus-within:ring-offset-white
             focus-within:shadow-lg lg:col-span-2"

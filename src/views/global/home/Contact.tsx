@@ -61,7 +61,7 @@ const Contact = () => {
           ref={contactRef}
           className="relative w-full flex flex-col items-center justify-center scroll-mt-28 mt-16 lg:mt-36 lg:py-20 py-12 px-4 sm:px-6 lg:px-0 bg-[#F2F3F5] rounded-2xl"
         >
-          <SmallLabel title="CONTACTS" color="#3361FF" bgColor="#DFE5F6" />
+          <SmallLabel title="CONTACTS" variant="contact" />
           <LargeLabel
             label="IN TOUCH"
             subLabel="می‌خواهید عضو تیم شوید یا همکاری کنیم؟"
@@ -84,7 +84,7 @@ const Contact = () => {
           >
             {/* Name */}
             <div
-              className="flex items-center justify-center pr-5 w-full bg-white rounded-full shadow-md shadow-[#EDEFF1] transition ring-0
+              className="flex items-center justify-center pr-5 w-full bg-white rounded-full shadow-md shadow-control-shadow transition ring-0
             focus-within:ring-2 focus-within:ring-blue-500
             focus-within:ring-offset-2 focus-within:ring-offset-white
             focus-within:shadow-lg"
@@ -127,7 +127,7 @@ const Contact = () => {
 
             {/* Family */}
             <div
-              className="flex items-center justify-center pr-5 w-full bg-white rounded-full shadow-md shadow-[#EDEFF1] transition ring-0
+              className="flex items-center justify-center pr-5 w-full bg-white rounded-full shadow-md shadow-control-shadow transition ring-0
             focus-within:ring-2 focus-within:ring-blue-500
             focus-within:ring-offset-2 focus-within:ring-offset-white
             focus-within:shadow-lg"
@@ -170,7 +170,7 @@ const Contact = () => {
 
             {/* Phone Number */}
             <div
-              className="flex items-center justify-center pr-5 w-full bg-white rounded-full shadow-md shadow-[#EDEFF1] transition ring-0
+              className="flex items-center justify-center pr-5 w-full bg-white rounded-full shadow-md shadow-control-shadow transition ring-0
             focus-within:ring-2 focus-within:ring-blue-500
             focus-within:ring-offset-2 focus-within:ring-offset-white
             focus-within:shadow-lg"
@@ -217,7 +217,7 @@ const Contact = () => {
 
             {/* Email */}
             <div
-              className="flex items-center justify-center pr-5 w-full bg-white rounded-full shadow-md shadow-[#EDEFF1] transition ring-0
+              className="flex items-center justify-center pr-5 w-full bg-white rounded-full shadow-md shadow-control-shadow transition ring-0
             focus-within:ring-2 focus-within:ring-blue-500
             focus-within:ring-offset-2 focus-within:ring-offset-white
             focus-within:shadow-lg"
@@ -259,7 +259,7 @@ const Contact = () => {
 
             {/* Message */}
             <div
-              className="flex items-center justify-center pr-5 w-full bg-white rounded-full shadow-md shadow-[#EDEFF1] transition ring-0
+              className="flex items-center justify-center pr-5 w-full bg-white rounded-full shadow-md shadow-control-shadow transition ring-0
             focus-within:ring-2 focus-within:ring-blue-500
             focus-within:ring-offset-2 focus-within:ring-offset-white
             focus-within:shadow-lg lg:col-span-2"

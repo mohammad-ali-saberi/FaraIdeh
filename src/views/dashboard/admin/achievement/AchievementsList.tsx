@@ -95,7 +95,7 @@ const AchievementsList = ({ initialAchievements }: AchievementsListProps) => {
                 width={300}
                 height={300}
               />
-              <p className="font-iranYekan text-[#BCBCBC] text-xl">هیچ دستاوردی ایجاد نشده است!</p>
+              <p className="font-iranYekan text-text text-xl">هیچ دستاوردی ایجاد نشده است!</p>
             </div>
           ) : (
             achievements.map((achievement) => (
@@ -121,12 +121,12 @@ const AchievementsList = ({ initialAchievements }: AchievementsListProps) => {
                 {/* Detail */}
                 <div className="px-8 pt-7">
                   {/* Title */}
-                  <p className="text-[#6B7A99] font-iranYekan font-extrabold text-2xl line-clamp-1">
+                  <p className="text-meta-ink font-iranYekan font-extrabold text-2xl line-clamp-1">
                     {achievement.title}
                   </p>
 
                   {/* Description */}
-                  <p className="text-[#ADB8CC] font-iranYekan leading-8 mt-3 line-clamp-2">
+                  <p className="text-meta-muted font-iranYekan leading-8 mt-3 line-clamp-2">
                     {achievement.description}
                   </p>
                 </div>
@@ -202,7 +202,7 @@ const AchievementsList = ({ initialAchievements }: AchievementsListProps) => {
           },
         ]}
       >
-        <p className="font-iranYekan text-[#ADB8CC] leading-8">
+        <p className="font-iranYekan text-meta-muted leading-8">
           آیا از حذف این دستاورد اطمینان دارید؟ این عملیات قابل بازگشت نیست.
         </p>
       </Modal>

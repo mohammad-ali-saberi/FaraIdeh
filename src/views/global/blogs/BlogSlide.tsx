@@ -22,9 +22,9 @@ const BlogSlide = ({ blog }: IBlogSlideProps) => {
   return (
     <Link
       href={`/blogs/${blog.slug}`}
-      className="group block rounded-[26px] focus-visible:ring-2 focus-visible:ring-primary/40 focus-visible:outline-none"
+      className="group block rounded-content-card focus-visible:ring-2 focus-visible:ring-primary/40 focus-visible:outline-none"
     >
-      <div className="relative h-80 w-full overflow-hidden rounded-[26px] lg:h-[28rem]">
+      <div className="relative h-80 w-full overflow-hidden rounded-content-card lg:h-[28rem]">
         <Image
           src={
             blog.featuredImage ||
@@ -39,7 +39,7 @@ const BlogSlide = ({ blog }: IBlogSlideProps) => {
         <div className="absolute inset-0 bg-[linear-gradient(to_top,rgba(0,0,0,0.92),rgba(0,0,0,0.55)_38%,transparent_72%)]" />
 
         {/* Hairline that follows the rounded corners */}
-        <div className="pointer-events-none absolute inset-0 rounded-[26px] ring-1 ring-black/5" />
+        <div className="pointer-events-none absolute inset-0 rounded-content-card ring-1 ring-black/5" />
 
         {/* New badge */}
         <div className="absolute top-4 right-4 flex items-center gap-2 rounded-2xl border border-white/25 bg-white/15 px-3.5 py-1.5 backdrop-blur-md">
@@ -83,7 +83,7 @@ const BlogSlide = ({ blog }: IBlogSlideProps) => {
           </div>
 
           {/* Arrow */}
-          <div className="hidden h-14 w-14 shrink-0 items-center justify-center rounded-full border border-white/25 bg-white/15 text-white backdrop-blur-md transition-all duration-500 ease-out group-hover:scale-110 group-hover:bg-white group-hover:text-[#16205f] lg:flex">
+          <div className="hidden h-14 w-14 shrink-0 items-center justify-center rounded-full border border-white/25 bg-white/15 text-white backdrop-blur-md transition-all duration-500 ease-out group-hover:scale-110 group-hover:bg-white group-hover:text-ink lg:flex">
             <ArrowRightIcon
               className="rotate-[-135deg] transition-transform duration-500 ease-out group-hover:rotate-[-180deg]"
               size={22}

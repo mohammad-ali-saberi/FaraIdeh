@@ -143,7 +143,7 @@ const SliderManagement = ({ initialSliders }: SliderManagementProps) => {
           <button
             type="submit"
             disabled={isPending || !photo.trim()}
-            className="col-span-1 py-3 bg-orange font-iranYekan outline-none text-lg text-white rounded-lg cursor-pointer border-b-4 border-[#a33f00] hover:border-transparent hover:translate-y-1 transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed"
+            className="col-span-1 py-3 bg-orange font-iranYekan outline-none text-lg text-white rounded-lg cursor-pointer border-b-4 border-cta-depth-border hover:border-transparent hover:translate-y-1 transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed"
           >
             {isPending ? 'در حال...' : 'افزودن'}
           </button>
@@ -159,7 +159,7 @@ const SliderManagement = ({ initialSliders }: SliderManagementProps) => {
                 width={300}
                 height={300}
               />
-              <p className="font-iranYekan text-[#BCBCBC] text-xl">هیچ عکسی در اسلایدر ندارید!</p>
+              <p className="font-iranYekan text-text text-xl">هیچ عکسی در اسلایدر ندارید!</p>
             </div>
           ) : (
             sliders.map((slider) => (

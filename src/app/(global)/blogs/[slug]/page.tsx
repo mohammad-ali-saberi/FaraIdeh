@@ -228,20 +228,20 @@ const BlogDetailPage = async ({ params }: IBlogDetailPageProps) => {
               </span>
 
               {/* Date */}
-              <span className="font-iranYekan inline-flex items-center gap-1.5 text-sm text-[#6B7A99]">
-                <CalendarIcon size="18" className="shrink-0 text-[#adb8cc]" />
+              <span className="font-iranYekan inline-flex items-center gap-1.5 text-sm text-meta-ink">
+                <CalendarIcon size="18" className="shrink-0 text-meta-muted" />
                 <span className="font-yekanBakhFaNum">{formatDate(blog.createdAt)}</span>
               </span>
 
               {/* Reading Time */}
-              <span className="font-iranYekan inline-flex items-center gap-1.5 text-sm text-[#6B7A99]">
-                <TimeIcon size="20" className="shrink-0 text-[#adb8cc]" />
+              <span className="font-iranYekan inline-flex items-center gap-1.5 text-sm text-meta-ink">
+                <TimeIcon size="20" className="shrink-0 text-meta-muted" />
                 مطالعه <span className="font-yekanBakhFaNum">{blog.readingTimeMinutes}</span> دقیقه
               </span>
 
               {/* Views — the least important of the four, so it waits for width */}
-              <span className="font-iranYekan hidden items-center gap-1.5 text-sm text-[#6B7A99] sm:inline-flex">
-                <EyeStrockIcon size="21" className="shrink-0 text-[#adb8cc]" />
+              <span className="font-iranYekan hidden items-center gap-1.5 text-sm text-meta-ink sm:inline-flex">
+                <EyeStrockIcon size="21" className="shrink-0 text-meta-muted" />
                 <span className="font-yekanBakhFaNum">{blog.views}</span> بازدید
               </span>
 
@@ -252,7 +252,7 @@ const BlogDetailPage = async ({ params }: IBlogDetailPageProps) => {
                   alt={blog.author}
                   width={30}
                   height={30}
-                  className="h-[30px] w-[30px] rounded-full object-cover object-center ring-2 ring-[#e9eef7]"
+                  className="h-[30px] w-[30px] rounded-full object-cover object-center ring-2 ring-border-subtle"
                 />
                 {blog.author}
               </span>
@@ -305,7 +305,7 @@ const BlogDetailPage = async ({ params }: IBlogDetailPageProps) => {
                   <Link
                     key={relatedBlog.id}
                     href={`/blogs/${relatedBlog.slug}`}
-                    className="group flex items-center gap-4 rounded-2xl border border-transparent p-2.5 transition-all duration-300 ease-out hover:border-[#e9eef7] hover:bg-white hover:shadow-[0_14px_32px_-24px_rgba(16,24,40,0.55)]"
+                    className="group flex items-center gap-4 rounded-2xl border border-transparent p-2.5 transition-all duration-300 ease-out hover:border-border-subtle hover:bg-white hover:shadow-[0_14px_32px_-24px_rgba(16,24,40,0.55)]"
                   >
                     {/* Image */}
                     <div className="relative h-20 w-24 shrink-0 overflow-hidden rounded-xl sm:h-28 sm:w-40">
@@ -332,7 +332,7 @@ const BlogDetailPage = async ({ params }: IBlogDetailPageProps) => {
                           {relatedBlog.category}
                         </span>
 
-                        <span className="font-iranYekan inline-flex items-center gap-1.5 text-[11px] text-[#adb8cc]">
+                        <span className="font-iranYekan inline-flex items-center gap-1.5 text-[11px] text-meta-muted">
                           <TimeIcon size="16" className="shrink-0" />
                           <span className="font-yekanBakhFaNum">
                             {relatedBlog.readingTimeMinutes}
@@ -371,7 +371,7 @@ const BlogDetailPage = async ({ params }: IBlogDetailPageProps) => {
                 labels.map((label, index) => (
                   <span
                     key={index}
-                    className="font-iranYekan rounded-full border border-[#e8eef8] bg-[#f5f8fd] px-4 py-2 text-sm font-semibold text-[#6B7A99] transition-colors duration-300 hover:border-primary/40 hover:bg-white hover:text-primary"
+                    className="font-iranYekan rounded-full border border-tag-border bg-tag-surface px-4 py-2 text-sm font-semibold text-meta-ink transition-colors duration-300 hover:border-primary/40 hover:bg-white hover:text-primary"
                   >
                     {label}
                   </span>
@@ -384,7 +384,7 @@ const BlogDetailPage = async ({ params }: IBlogDetailPageProps) => {
             </div>
 
             {/* Share */}
-            <div className="mt-10 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-[#e9eef7] bg-[#f9fbfe] px-5 py-4 sm:mt-12 lg:mt-16">
+            <div className="mt-10 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-border-subtle bg-[#f9fbfe] px-5 py-4 sm:mt-12 lg:mt-16">
               {/* Share Title */}
               <h2 className="font-iranYekan text-sm font-bold text-text-services-about">
                 اشتراک گذاری
@@ -397,7 +397,7 @@ const BlogDetailPage = async ({ params }: IBlogDetailPageProps) => {
                   target="_blank"
                   rel="noopener noreferrer"
                   aria-label="اشتراک‌گذاری در لینکدین"
-                  className="flex h-10 w-10 items-center justify-center rounded-full text-[#6B7A99] transition-all duration-300 ease-out hover:bg-white hover:text-primary hover:shadow-[0_10px_22px_-14px_rgba(16,24,40,0.6)]"
+                  className="flex h-10 w-10 items-center justify-center rounded-full text-meta-ink transition-all duration-300 ease-out hover:bg-white hover:text-primary hover:shadow-[0_10px_22px_-14px_rgba(16,24,40,0.6)]"
                 >
                   <LinkedInIcon size={20} />
                 </Link>
@@ -407,7 +407,7 @@ const BlogDetailPage = async ({ params }: IBlogDetailPageProps) => {
                   target="_blank"
                   rel="noopener noreferrer"
                   aria-label="اشتراک‌گذاری در تلگرام"
-                  className="flex h-10 w-10 items-center justify-center rounded-full text-[#6B7A99] transition-all duration-300 ease-out hover:bg-white hover:text-primary hover:shadow-[0_10px_22px_-14px_rgba(16,24,40,0.6)]"
+                  className="flex h-10 w-10 items-center justify-center rounded-full text-meta-ink transition-all duration-300 ease-out hover:bg-white hover:text-primary hover:shadow-[0_10px_22px_-14px_rgba(16,24,40,0.6)]"
                 >
                   <TelegramIcon size="20" />
                 </Link>
@@ -417,7 +417,7 @@ const BlogDetailPage = async ({ params }: IBlogDetailPageProps) => {
                   target="_blank"
                   rel="noopener noreferrer"
                   aria-label="اینستاگرام فراایده"
-                  className="flex h-10 w-10 items-center justify-center rounded-full text-[#6B7A99] transition-all duration-300 ease-out hover:bg-white hover:text-primary hover:shadow-[0_10px_22px_-14px_rgba(16,24,40,0.6)]"
+                  className="flex h-10 w-10 items-center justify-center rounded-full text-meta-ink transition-all duration-300 ease-out hover:bg-white hover:text-primary hover:shadow-[0_10px_22px_-14px_rgba(16,24,40,0.6)]"
                 >
                   <InstagramIcon size={21} />
                 </Link>
@@ -427,7 +427,7 @@ const BlogDetailPage = async ({ params }: IBlogDetailPageProps) => {
                   target="_blank"
                   rel="noopener noreferrer"
                   aria-label="اشتراک‌گذاری در فیسبوک"
-                  className="flex h-10 w-10 items-center justify-center rounded-full text-[#6B7A99] transition-all duration-300 ease-out hover:bg-white hover:text-primary hover:shadow-[0_10px_22px_-14px_rgba(16,24,40,0.6)]"
+                  className="flex h-10 w-10 items-center justify-center rounded-full text-meta-ink transition-all duration-300 ease-out hover:bg-white hover:text-primary hover:shadow-[0_10px_22px_-14px_rgba(16,24,40,0.6)]"
                 >
                   <FacebookIcon size={24} />
                 </Link>

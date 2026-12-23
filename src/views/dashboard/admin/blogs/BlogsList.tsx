@@ -69,7 +69,7 @@ const BlogsList = ({ blogs }: BlogsListProps) => {
                 width={300}
                 height={300}
               />
-              <p className="font-iranYekan text-[#BCBCBC] text-xl">هیچ وبلاگی ایجاد نشده است!</p>
+              <p className="font-iranYekan text-text text-xl">هیچ وبلاگی ایجاد نشده است!</p>
             </div>
           ) : (
             blogList.map((blog) => (
@@ -115,12 +115,12 @@ const BlogsList = ({ blogs }: BlogsListProps) => {
                 {/* Detail */}
                 <div className="px-8 pt-7">
                   {/* Title */}
-                  <p className="text-[#6B7A99] font-iranYekan font-extrabold text-2xl line-clamp-1">
+                  <p className="text-meta-ink font-iranYekan font-extrabold text-2xl line-clamp-1">
                     {blog.title}
                   </p>
 
                   {/* Excerpt */}
-                  <p className="line-clamp-2 text-[#ADB8CC] font-iranYekan leading-8 mt-3">
+                  <p className="line-clamp-2 text-meta-muted font-iranYekan leading-8 mt-3">
                     {blog.excerpt}
                   </p>
                 </div>
