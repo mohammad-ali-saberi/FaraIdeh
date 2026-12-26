@@ -1,5 +1,6 @@
 import type { StaticImageData } from 'next/image';
 import type { ProjectCategory } from '@/features/projects/categories';
+import type { ProjectLink } from '@/features/projects/projectLinks';
 
 export type ShowcaseImage = {
   src: StaticImageData | string;
@@ -16,6 +17,8 @@ export type ProjectShowcaseData = {
   categoryKey: ProjectCategory;
   headline?: string;
   summary: string;
+  /** Original Markdown for rendering a structurally safe abbreviated introduction. */
+  summaryMarkdown?: string;
   status?: string;
   year?: string;
   requesterName?: string;
@@ -27,5 +30,5 @@ export type ProjectShowcaseData = {
   outcome?: string;
   contributors?: string[];
   technologies?: string[];
-  links?: { label: string; href: string }[];
+  links?: ProjectLink[];
 };

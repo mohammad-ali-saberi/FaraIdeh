@@ -76,3 +76,47 @@ export const getProjects = unstable_cache(fetchProjects, ['projects'], {
   tags: [CACHE_TAGS.projects],
   revalidate: 3600,
 });
+
+// Gallery images are fetched only for the active project's detail page, not
+// serialized into every public listing card.
+async function fetchProjectDetail(id: number) {
+  const project = await prisma.project.findFirst({
+    where: { id, isActive: true },
+    select: {
+      id: true,
+      name: true,
+      description: true,
+      requesterName: true,
+      technologies: true,
+      year: true,
+      projectLink: true,
+      photos: true,
+      category: true,
+    },
+  });
+  if (!project) return null;
+  const photos = Array.isArray(project.photos)
+    ? project.photos.filter((photo): photo is string => typeof photo === 'string')
+    : [];
+  const technologies = Array.isArray(project.technologies)
+    ? project.technologies.filter((tech): tech is string => typeof tech === 'string')
+    : [];
+  return {
+    id: project.id,
+    name: project.name,
+    description: project.description,
+    requesterName: project.requesterName,
+    technologies: technologies.join(' | '),
+    year: String(project.year),
+    viewCount: '0',
+    projectLink: project.projectLink,
+    photo: photos[0] ?? '',
+    category: project.category,
+    photos,
+  };
+}
+
+export const getProjectDetail = unstable_cache(fetchProjectDetail, ['project-detail'], {
+  tags: [CACHE_TAGS.projects],
+  revalidate: 3600,
+});

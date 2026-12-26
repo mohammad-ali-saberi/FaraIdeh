@@ -1,152 +1,121 @@
-import Link from 'next/link';
-import ArrowRightIcon from '@/components/icons/ArrowRightIcon';
-import ProjectGallery from './ProjectGallery';
-import ShowcaseMedia from './ShowcaseMedia';
+import Container from '@/components/Container';
+import ProjectsShortcutIcon from '@/components/icons/contact/ProjectsShortcutIcon';
+import ShowcaseMarkdown from './ShowcaseMarkdown';
 import type { ProjectShowcaseData } from './types';
 import styles from './showcase.module.css';
 
-export default function ProjectCaseStudy({
-  project,
-  backHref = '/projects',
-}: {
-  project: ProjectShowcaseData;
-  backHref?: string;
-}) {
-  const {
-    name,
-    latinName,
-    category,
-    headline,
-    summary,
-    status,
-    cover,
-    facts,
-    overview,
-    gallery,
-    outcome,
-    contributors,
-    technologies,
-    links,
-  } = project;
-  const hasGallery = Boolean(gallery?.length);
+function ProfileIcon({ kind }: { kind: 'facts' | 'technology' | 'people' }) {
   return (
-    <main className={`font-iranYekan ${styles.page}`} dir="rtl">
-      <Link href={backHref} className={styles.back}>
-        <ArrowRightIcon size={17} /> بازگشت به نمونه‌کارها
-      </Link>
-      <article>
-        <div className={styles.hero}>
-          <div>
-            <p className={styles.label}>{category}</p>
-            <h1>
-              {name}
-              {latinName && (
-                <span lang="en" dir="ltr">
-                  {latinName}
-                </span>
-              )}
-            </h1>
-            {headline && <h2>{headline}</h2>}
-            {summary && <p className={styles.lead}>{summary}</p>}
-            {hasGallery && (
-              <a className={styles.button} href="#design">
-                مرور طراحی <ArrowRightIcon className="rotate-90" size={19} />
-              </a>
-            )}
-          </div>
-          <figure>
-            <ShowcaseMedia image={cover} priority />
-            {cover.caption && <figcaption>{cover.caption}</figcaption>}
-          </figure>
-        </div>
-        {(status || facts.length > 0) && (
-          <dl className={styles.facts}>
-            {status && (
-              <div>
-                <dt>وضعیت پروژه</dt>
-                <dd>
-                  <span className={styles.status}>{status}</span>
-                </dd>
-              </div>
-            )}
-            {facts.map(({ label, value }) => (
-              <div key={label}>
-                <dt>{label}</dt>
-                <dd>{value}</dd>
-              </div>
-            ))}
-          </dl>
+    <span className={styles.profileIcon} aria-hidden="true">
+      <svg
+        width="19"
+        height="19"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.65"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      >
+        {kind === 'facts' ? (
+          <>
+            <rect x="4" y="3" width="16" height="18" rx="3" />
+            <path d="M8 7h8M8 12h8M8 17h5" />
+          </>
+        ) : kind === 'technology' ? (
+          <>
+            <path d="m8 6-6 6 6 6m8-12 6 6-6 6M14 4l-4 16" />
+          </>
+        ) : (
+          <>
+            <circle cx="9" cy="8" r="3" />
+            <path d="M3 20v-2a6 6 0 0 1 12 0v2M16 5a3 3 0 0 1 0 6m2 3a5 5 0 0 1 3 4v2" />
+          </>
         )}
-        {overview.length > 0 && (
-          <section className={styles.overview}>
-            <h2>درباره پروژه</h2>
-            <div>
-              {overview.map(({ title, text }) => (
-                <section key={title}>
-                  <h3>{title}</h3>
-                  <p>{text}</p>
+      </svg>
+    </span>
+  );
+}
+
+export default function ProjectCaseStudy({ project }: { project: ProjectShowcaseData }) {
+  const narrative = [
+    ...project.overview,
+    ...(project.outcome ? [{ title: 'خروجی پروژه', text: project.outcome }] : []),
+  ];
+  const hasTechnologies = Boolean(project.technologies?.length);
+  const hasContributors = Boolean(project.contributors?.length);
+  const facts = project.facts.filter(({ label, value }) => label !== 'دسته‌بندی' && value.trim());
+  const hasProfile = facts.length > 0 || hasTechnologies || hasContributors;
+  if (!narrative.length && !hasProfile) return null;
+
+  return (
+    <section className={styles.details} aria-labelledby="project-details-title">
+      <Container>
+        <div className={styles.detailsHeading}>
+          <span className={styles.detailsIcon} aria-hidden="true">
+            <ProjectsShortcutIcon size="23" />
+          </span>
+          <h2 id="project-details-title">جزئیات پروژه</h2>
+          <span aria-hidden="true" />
+        </div>
+        <div className={styles.detailsGrid}>
+          {narrative.length > 0 && (
+            <div className={`${styles.narrative} ${!hasProfile ? styles.narrativeWide : ''}`}>
+              {narrative.map((item, index) => (
+                <section key={`${item.title}-${index}`} className={styles.story}>
+                  <h3>{item.title}</h3>
+                  <ShowcaseMarkdown className={styles.storyText} source={item.text} />
                 </section>
               ))}
             </div>
-          </section>
-        )}
-        {gallery?.length ? <ProjectGallery key={project.slug} images={gallery} /> : null}
-        {outcome || contributors?.length || technologies?.length || links?.length ? (
-          <section className={styles.outcome}>
-            <div>
-              <p className={styles.label}>شناسنامه پروژه</p>
-              <h2>{outcome ? 'خروجی پروژه' : 'اطلاعات تکمیلی'}</h2>
-            </div>
-            <div>
-              {outcome && <p>{outcome}</p>}
-              {contributors?.length ? (
-                <>
-                  <h3>اعضای تیم</h3>
-                  <ul className={styles.people}>
-                    {contributors.map((person) => (
-                      <li key={person}>{person}</li>
+          )}
+          {hasProfile && (
+            <div className={`${styles.profile} ${!narrative.length ? styles.profileWide : ''}`}>
+              {facts.length > 0 && (
+                <section>
+                  <h3>
+                    <ProfileIcon kind="facts" /> شناسنامه پروژه
+                  </h3>
+                  <dl className={styles.facts}>
+                    {facts.map(({ label, value }) => (
+                      <div key={label}>
+                        <dt>{label}</dt>
+                        <dd>{value}</dd>
+                      </div>
                     ))}
-                  </ul>
-                </>
-              ) : null}
-              {technologies?.length ? (
-                <>
-                  <h3>فناوری‌ها</h3>
+                  </dl>
+                </section>
+              )}
+              {hasTechnologies && (
+                <section>
+                  <h3>
+                    <ProfileIcon kind="technology" /> فناوری‌های استفاده‌شده
+                  </h3>
                   <ul className={styles.tags}>
-                    {technologies.map((tech) => (
-                      <li dir="ltr" key={tech}>
+                    {project.technologies?.map((tech) => (
+                      <li key={tech} dir="auto">
                         {tech}
                       </li>
                     ))}
                   </ul>
-                </>
-              ) : null}
-              {links?.length ? (
-                <>
-                  <h3>لینک‌های مرتبط</h3>
-                  <div className={styles.links}>
-                    {links.map((link) => (
-                      <a key={link.href} href={link.href} target="_blank" rel="noopener noreferrer">
-                        {link.label}
-                        <span aria-hidden="true">↗</span>
-                      </a>
+                </section>
+              )}
+              {hasContributors && (
+                <section>
+                  <h3>
+                    <ProfileIcon kind="people" /> اعضای تیم
+                  </h3>
+                  <ul className={styles.people}>
+                    {project.contributors?.map((person) => (
+                      <li key={person}>{person}</li>
                     ))}
-                  </div>
-                </>
-              ) : null}
+                  </ul>
+                </section>
+              )}
             </div>
-          </section>
-        ) : null}
-      </article>
-      <aside className={styles.contact}>
-        <div>
-          <h2>پروژه‌ای مشابه در ذهن دارید؟</h2>
-          <p>درباره نیازتان با تیم فراایده صحبت کنید.</p>
+          )}
         </div>
-        <Link href="/order-form" className={styles.button}>
-          گفت‌وگو با فراایده <ArrowRightIcon className="rotate-180" size={18} />
-        </Link>
-      </aside>
-    </main>
+      </Container>
+    </section>
   );
 }

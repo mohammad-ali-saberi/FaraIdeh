@@ -1,5 +1,5 @@
 import 'server-only';
-import { getProjects } from '@/app/actions/getProjects';
+import { getProjectDetail, getProjects } from '@/app/actions/getProjects';
 import { toShowcaseProject, isDero } from './publicProjects';
 import { findReviewProject } from './reviewData';
 import type { ProjectsType } from '@/types/ProjectsType';
@@ -41,5 +41,8 @@ export async function getShowcaseProject(slug: string) {
     if (example) return { ...example, localDraft: true };
   }
   if (!/^project-[1-9]\d*$/.test(slug)) return undefined;
-  return (await getProjects()).map(toShowcaseProject).find((project) => project.slug === slug);
+  const id = Number(slug.slice('project-'.length));
+  if (!Number.isSafeInteger(id) || id > 2147483647) return undefined;
+  const project = await getProjectDetail(id);
+  return project ? toShowcaseProject(project, project.photos) : undefined;
 }

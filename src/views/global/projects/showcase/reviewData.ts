@@ -65,6 +65,7 @@ export const reviewProjects: ProjectShowcaseData[] = [
       'درو در حد یک نمونه اولیه مسابقاتی باقی مانده و در حال حاضر برنامه‌ای برای ادامه توسعه آن وجود ندارد.',
     contributors: ['سید محمد علی صابری', 'سید محمد مهدی صابری'],
     technologies: ['React Native', 'Expo', 'JavaScript'],
+    links: [{ kind: 'github', href: 'https://github.com/mohammad-ali-saberi/dero' }],
   },
   {
     slug: 'narenj',

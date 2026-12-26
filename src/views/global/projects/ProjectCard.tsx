@@ -19,7 +19,6 @@ import { trackProjectView } from '@/app/actions/trackProjectView';
 
 // Utils
 import { projectSlug } from './showcase/publicProjects';
-import { projectWebsite } from '@/features/projects/projectLinks';
 import type { ProjectCategory } from '@/features/projects/categories';
 
 const ProjectCard = ({
@@ -27,7 +26,6 @@ const ProjectCard = ({
   name,
   description,
   photo,
-  projectLink,
   detailSlug,
   localDraft,
   requesterName,
@@ -36,12 +34,10 @@ const ProjectCard = ({
   returnCategory = 'all',
   preview = false,
 }: ProjectsType & { returnCategory?: ProjectCategory; preview?: boolean }) => {
-  const website = projectWebsite(projectLink);
   const params = new URLSearchParams();
   if (returnCategory !== 'all') params.set('category', returnCategory);
   if (preview) params.set('preview', '1');
-  const href =
-    website ?? `/projects/${detailSlug ?? projectSlug(id)}${params.size ? `?${params}` : ''}`;
+  const href = `/projects/${detailSlug ?? projectSlug(id)}${params.size ? `?${params}` : ''}`;
   const [hasViewed, setHasViewed] = useState(false);
 
   const technologyList = technologies
@@ -82,8 +78,6 @@ const ProjectCard = ({
     <ContentCard>
       <Link
         href={href}
-        target={website ? '_blank' : undefined}
-        rel={website ? 'noopener noreferrer' : undefined}
         onClick={handleProjectClick}
         className={`block ${contentCardStyles.linkFocus}`}
       >
