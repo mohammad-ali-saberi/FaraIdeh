@@ -1,6 +1,9 @@
 import { prisma } from '@/libs/prisma';
 import { SITE_URL } from '@/libs/siteConfig';
 import { MetadataRoute } from 'next';
+import { legacyProjectSlug } from '@/features/projects/projectDetails';
+import { withProjectSchemaFallback } from '@/features/projects/projectSchemaCompatibility';
+import { unstable_noStore as noStore } from 'next/cache';
 
 /**
  * Build timestamp for pages whose content is not tracked in the database.
@@ -25,12 +28,24 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   // Latest content change, used as `lastModified` for the listing pages.
   const latestBlogUpdate = blogs[0]?.updatedAt ?? buildDate;
 
-  const latestProject = await prisma.project.findFirst({
-    where: { isActive: true },
-    select: { updatedAt: true },
-    orderBy: { updatedAt: 'desc' },
-  });
-
+  const projects = await withProjectSchemaFallback<
+    { id: number; slug?: string | null; updatedAt: Date }[]
+  >(
+    () =>
+      prisma.project.findMany({
+        where: { isActive: true },
+        select: { id: true, slug: true, updatedAt: true },
+        orderBy: { updatedAt: 'desc' },
+      }),
+    () => {
+      noStore();
+      return prisma.project.findMany({
+        where: { isActive: true },
+        select: { id: true, updatedAt: true },
+        orderBy: { updatedAt: 'desc' },
+      });
+    },
+  );
   // Static Pages
   const staticPages: MetadataRoute.Sitemap = [
     {
@@ -47,7 +62,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     },
     {
       url: `${SITE_URL}/projects`,
-      lastModified: latestProject?.updatedAt ?? buildDate,
+      lastModified: projects[0]?.updatedAt ?? buildDate,
       changeFrequency: 'weekly',
       priority: 0.9,
     },
@@ -84,5 +99,11 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     priority: 0.7,
   }));
 
-  return [...staticPages, ...blogPages];
+  const projectPages: MetadataRoute.Sitemap = projects.map((project) => ({
+    url: `${SITE_URL}/projects/${project.slug ?? legacyProjectSlug(project.id)}`,
+    lastModified: project.updatedAt,
+    changeFrequency: 'monthly',
+    priority: 0.7,
+  }));
+  return [...staticPages, ...blogPages, ...projectPages];
 }

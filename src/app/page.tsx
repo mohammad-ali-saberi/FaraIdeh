@@ -46,13 +46,13 @@ const LandingPage = async () => {
 
   const projects: ProjectsType[] = rows.map((p) => ({
     id: p.id,
+    detailSlug: p.detailSlug,
     name: p.name,
     description: p.description,
     requesterName: p.requesterName ?? undefined,
     technologies: p.technologies,
     year: p.year,
     viewCount: p.viewCount,
-    projectLink: p.projectLink ?? undefined,
     photo: p.photo,
     category: p.category,
   }));

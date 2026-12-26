@@ -17,6 +17,8 @@ export async function toggleProjectActive(projectId: number, currentStatus: bool
     revalidateTag(CACHE_TAGS.projects);
     revalidatePath('/admin/projects');
     revalidatePath('/projects');
+    revalidatePath('/');
+    revalidatePath('/sitemap.xml');
 
     return { success: true };
   } catch (error) {

@@ -8,6 +8,7 @@ import { verifyToken } from '@/libs/sessionToken';
  */
 const roleRoutes: Record<string, string> = {
   '/admin': 'admin',
+  '/projects/admin-preview': 'admin',
   '/writer': 'writer',
   '/editor': 'editor',
   '/user': 'user',
@@ -55,5 +56,11 @@ export async function middleware(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ['/admin/:path*', '/writer/:path*', '/editor/:path*', '/user/:path*'],
+  matcher: [
+    '/admin/:path*',
+    '/writer/:path*',
+    '/editor/:path*',
+    '/user/:path*',
+    '/projects/admin-preview/:path*',
+  ],
 };

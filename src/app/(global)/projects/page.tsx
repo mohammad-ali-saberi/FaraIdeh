@@ -45,7 +45,7 @@ export default async function ProjectsPage({ searchParams }: PageProps) {
         path="/projects"
         items={live.map((project) => ({
           name: project.name,
-          url: `${SITE_URL}/projects/project-${project.id}`,
+          url: `${SITE_URL}/projects/${project.detailSlug ?? `project-${project.id}`}`,
         }))}
       />
       <ProjectsPageWrapper

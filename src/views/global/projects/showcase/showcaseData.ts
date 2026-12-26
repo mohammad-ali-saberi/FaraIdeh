@@ -1,6 +1,7 @@
 import 'server-only';
-import { getProjectDetail, getProjects } from '@/app/actions/getProjects';
-import { toShowcaseProject, isDero } from './publicProjects';
+import { getProjectDetail, getProjectDetailBySlug, getProjects } from '@/app/actions/getProjects';
+import { isProjectSlug } from '@/features/projects/projectDetails';
+import { toShowcaseProject } from './publicProjects';
 import { findReviewProject } from './reviewData';
 import type { ProjectsType } from '@/types/ProjectsType';
 import type { ProjectShowcaseData } from './types';
@@ -22,27 +23,20 @@ export function reviewProjectCard(project: ProjectShowcaseData, id: number): Pro
 }
 
 export async function getListingProjects() {
-  const projects = await getProjects();
-  // The owner can see the Dero draft through the ordinary local listing. No
-  // record is inserted and the draft is excluded from production.
-  if (
-    process.env.NODE_ENV === 'development' &&
-    !projects.some((project) => isDero(toShowcaseProject(project)))
-  ) {
-    const dero = findReviewProject('dero');
-    if (dero) return [...projects, reviewProjectCard(dero, -1)];
-  }
-  return projects;
+  return getProjects();
 }
-
-export async function getShowcaseProject(slug: string) {
-  if (process.env.NODE_ENV === 'development') {
+export async function getShowcaseProject(slug: string, preview = false) {
+  if (!isProjectSlug(slug)) return undefined;
+  if (process.env.NODE_ENV === 'development' && preview) {
     const example = findReviewProject(slug);
     if (example) return { ...example, localDraft: true };
   }
-  if (!/^project-[1-9]\d*$/.test(slug)) return undefined;
-  const id = Number(slug.slice('project-'.length));
-  if (!Number.isSafeInteger(id) || id > 2147483647) return undefined;
-  const project = await getProjectDetail(id);
+  const id = /^project-[1-9]\d*$/.test(slug) ? Number(slug.slice('project-'.length)) : null;
+  const project =
+    id !== null
+      ? Number.isSafeInteger(id) && id <= 2147483647
+        ? await getProjectDetail(id)
+        : null
+      : await getProjectDetailBySlug(slug);
   return project ? toShowcaseProject(project, project.photos) : undefined;
 }

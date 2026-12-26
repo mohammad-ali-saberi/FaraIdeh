@@ -1,7 +1,7 @@
 import type { ProjectShowcaseData } from './types';
-import type { ProjectsType } from '@/types/ProjectsType';
+import type { ProjectsType, ProjectDetails } from '@/types/ProjectsType';
 import { categoryLabels, type ProjectCategory } from '@/features/projects/categories';
-import { classifyProjectLink } from '@/features/projects/projectLinks';
+import { projectPhotoUrl, publicProjectLinks } from '@/features/projects/projectDetails';
 
 const fallbackPhoto =
   'https://res.cloudinary.com/ye11utoz/image/upload/f_auto,q_auto/images_eusf_eshcob';
@@ -10,27 +10,8 @@ export function projectSlug(id: number) {
   return `project-${id}`;
 }
 
-function publicPhoto(photo: string) {
-  const raw = photo.trim();
-  if (/^\/(?!\/)[\w/.-]+\.(?:webp|png|jpe?g|avif|gif)$/i.test(raw) && !raw.includes('..'))
-    return raw;
-  try {
-    const url = new URL(raw);
-    if (
-      url.protocol === 'https:' &&
-      url.hostname === 'res.cloudinary.com' &&
-      !url.username &&
-      !url.password
-    )
-      return url.href;
-  } catch {
-    // The existing fallback is also used for empty or invalid photo URLs.
-  }
-  return undefined;
-}
-
 export function toShowcaseProject(
-  project: ProjectsType,
+  project: ProjectsType & Partial<ProjectDetails>,
   photos: string[] = [],
 ): ProjectShowcaseData {
   const categoryKey = Object.hasOwn(categoryLabels, project.category)
@@ -43,11 +24,12 @@ export function toShowcaseProject(
     { label: 'دسته‌بندی', value: category },
     ...(year && year !== '0' ? [{ label: 'سال اجرا', value: year }] : []),
     ...(requester ? [{ label: 'درخواست‌کننده', value: requester }] : []),
+    ...(project.facts ?? []),
   ];
   const images = [
     ...new Set(
       [project.photo, ...photos]
-        .map(publicPhoto)
+        .map(projectPhotoUrl)
         .filter((photo): photo is string => Boolean(photo)),
     ),
   ];
@@ -59,10 +41,24 @@ export function toShowcaseProject(
     description.length > 320
       ? `${lastSpace > 240 ? excerpt.slice(0, lastSpace) : excerpt}…`
       : description;
-  const link = classifyProjectLink(project.projectLink);
+  const metadata = new Map(
+    (project.galleryMeta ?? []).map((item) => [projectPhotoUrl(item.src), item]),
+  );
+  const media = (src: string, index: number) => {
+    const item = metadata.get(src);
+    return {
+      src,
+      alt: item?.alt || `${project.name}، تصویر ${index + 1}`,
+      title: item?.title || (index === 0 ? project.name : `تصویر ${index + 1}`),
+      caption: item?.caption || '',
+    };
+  };
   return {
-    slug: projectSlug(project.id),
+    slug: project.detailSlug ?? projectSlug(project.id),
     name: project.name,
+    latinName: project.latinName || undefined,
+    headline: project.headline || undefined,
+    status: project.status || undefined,
     category,
     categoryKey,
     year: year && year !== '0' ? year : undefined,
@@ -70,19 +66,14 @@ export function toShowcaseProject(
     summary,
     ...(summary !== description ? { summaryMarkdown: description } : {}),
     facts,
-    cover: {
-      src: coverPhoto,
-      alt: project.name,
-      title: project.name,
-      caption: '',
-    },
-    gallery: galleryPhotos.map((src, index) => ({
-      src,
-      alt: `${project.name}، تصویر ${index + 2}`,
-      title: `تصویر ${index + 2}`,
-      caption: '',
-    })),
-    overview: summary !== description ? [{ title: 'معرفی پروژه', text: description }] : [],
+    cover: media(coverPhoto, 0),
+    gallery: galleryPhotos.map((src, index) => media(src, index + 1)),
+    overview: [
+      ...(summary !== description ? [{ title: 'معرفی پروژه', text: description }] : []),
+      ...(project.overview ?? []),
+    ],
+    outcome: project.outcome || undefined,
+    contributors: project.contributors?.length ? project.contributors : undefined,
     technologies: [
       ...new Set(
         project.technologies
@@ -91,8 +82,7 @@ export function toShowcaseProject(
           .filter(Boolean),
       ),
     ],
-    links: link ? [link] : [],
-    // Existing records have no separate outcome or credited roles. Do not infer them.
+    links: publicProjectLinks(project),
   };
 }
 

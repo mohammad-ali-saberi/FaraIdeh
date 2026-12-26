@@ -8,15 +8,16 @@ import { getProjectByIdAdmin } from '@/app/actions/getProjectByIdAdmin';
 import { updateProject } from '@/app/actions/updateProject';
 
 interface EditProjectsPageProps {
-  params: {
+  params: Promise<{
     id: string;
-  };
+  }>;
 }
 
 const EditProjectsPage = async ({ params }: EditProjectsPageProps) => {
-  const projectId = parseInt(params.id);
+  const { id } = await params;
+  const projectId = Number(id);
 
-  if (isNaN(projectId)) {
+  if (!/^[1-9]\d*$/.test(id) || !Number.isSafeInteger(projectId) || projectId > 2147483647) {
     notFound();
   }
 
