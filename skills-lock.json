@@ -1,0 +1,19 @@
+{
+  "skills": {
+    "ui-ux-pro-max": {
+      "commit": "320c80e692ff2a57f8a6ad53d3b300f57d0acc38",
+      "computedHash": "a3332f6f62acc50d0bcf5bea136d50794c74031df1180a5c929a7b1662147e05",
+      "skillPath": ".claude/skills/ui-ux-pro-max/SKILL.md",
+      "source": "nextlevelbuilder/ui-ux-pro-max-skill",
+      "sourceType": "github"
+    },
+    "web-design-guidelines": {
+      "commit": "18e8440f8e9eebe072fe1617bf19af957e942a97",
+      "computedHash": "5994e4cfd86144903d2ba750f862b9e36af15e3297aac983679e347b99f6cb71",
+      "skillPath": "skills/web-design-guidelines/SKILL.md",
+      "source": "vercel-labs/agent-skills",
+      "sourceType": "github"
+    }
+  },
+  "version": 2
+}

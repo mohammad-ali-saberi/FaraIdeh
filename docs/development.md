@@ -29,34 +29,38 @@ Visit http://localhost:3000. Prisma's migration history is PostgreSQL; a SQLite 
 
 ## Environment contract
 
-| Name | Scope | Purpose |
-| --- | --- | --- |
-| DATABASE_URL | Server only | PostgreSQL connection string |
-| JWT_SECRET | Server only | Unique high-entropy signing secret; required |
-| NEXT_PUBLIC_SITE_URL | Public | Canonical site origin without trailing slash |
-| NODE_ENV | Framework-managed | Development / production runtime; avoid overriding hosting defaults |
-| BASEPATH | Optional config | Must match deployed subpath, normally unset |
-| SEED_ADMIN_USERNAME, SEED_ADMIN_PASSWORD | Optional local bootstrap | Needed only for explicit seed |
-| SEED_ADMIN_EMAIL, SEED_ADMIN_FULLNAME | Optional local bootstrap | Seed metadata |
+| Name                                     | Scope                    | Purpose                                                             |
+| ---------------------------------------- | ------------------------ | ------------------------------------------------------------------- |
+| DATABASE_URL                             | Server only              | PostgreSQL connection string                                        |
+| JWT_SECRET                               | Server only              | Unique high-entropy signing secret; required                        |
+| NEXT_PUBLIC_SITE_URL                     | Public                   | Canonical site origin without trailing slash                        |
+| NODE_ENV                                 | Framework-managed        | Development / production runtime; avoid overriding hosting defaults |
+| BASEPATH                                 | Optional config          | Must match deployed subpath, normally unset                         |
+| SEED_ADMIN_USERNAME, SEED_ADMIN_PASSWORD | Optional local bootstrap | Needed only for explicit seed                                       |
+| SEED_ADMIN_EMAIL, SEED_ADMIN_FULLNAME    | Optional local bootstrap | Seed metadata                                                       |
 
-Keep .env and other environment files out of Git; only .env.example is tracked. Never put secrets in NEXT_PUBLIC_ variables, screenshots, test output or PR descriptions. Use different values in development, preview and production.
+Keep .env and other environment files out of Git; only .env.example is tracked. Never put secrets in NEXT*PUBLIC* variables, screenshots, test output or PR descriptions. Use different values in development, preview and production.
+
+## Agent-assisted UI review
+
+The team uses `ui-ux-pro-max` (nextlevelbuilder) and `web-design-guidelines` (Vercel Labs). Their exact upstream revisions and integrity hashes are recorded in [skills-lock.json](../skills-lock.json). Restore the pinned skills through the same agent-skills installer in the local environment. The installed `.agents/` and `.claude/` directories (which may contain duplicate links or machine-local settings) are intentionally not versioned. For UI changes, use both skills alongside the existing design system and the project's quality gates; recommendations must not override approved interface decisions.
 
 ## Commands
 
-| Command | Purpose |
-| --- | --- |
-| pnpm dev | Development server |
-| pnpm lint | ESLint |
-| pnpm typecheck | TypeScript no emit |
-| pnpm format | Prettier writes changes; review resulting diff |
-| pnpm exec prettier --check . | Non-writing format check (may reveal existing drift) |
-| pnpm build | Production build, using non-production environment |
-| pnpm start | Serve production build locally |
-| pnpm exec prisma studio | Inspect only the configured local database |
-| pnpm exec prisma migrate dev --name descriptive_change | Create/apply local migration |
-| pnpm exec prisma migrate status | Inspect migration status |
+| Command                                                | Purpose                                              |
+| ------------------------------------------------------ | ---------------------------------------------------- |
+| pnpm dev                                               | Development server                                   |
+| pnpm lint                                              | ESLint                                               |
+| pnpm typecheck                                         | TypeScript no emit                                   |
+| pnpm format                                            | Prettier writes changes; review resulting diff       |
+| pnpm exec prettier --check .                           | Non-writing format check (may reveal existing drift) |
+| pnpm build                                             | Production build, using non-production environment   |
+| pnpm start                                             | Serve production build locally                       |
+| pnpm exec prisma studio                                | Inspect only the configured local database           |
+| pnpm exec prisma migrate dev --name descriptive_change | Create/apply local migration                         |
+| pnpm exec prisma migrate status                        | Inspect migration status                             |
 
-Husky hooks are installed by the prepare script and Prisma Client by postinstall. There is no project test script at this baseline. See the [quality guide](quality.md) for the manual checks and proposed automation.
+Husky hooks are installed by the prepare script and Prisma Client by postinstall. Run `pnpm test:auth` for the authorization regression suite. See the [quality guide](quality.md) for the manual checks and proposed automation.
 
 ## Editing database and dependencies
 
