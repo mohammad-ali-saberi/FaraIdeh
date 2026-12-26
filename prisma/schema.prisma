@@ -138,6 +138,19 @@ model Slider {
   @@index([isActive, sortOrder])
 }
 
+// Dedicated storage keeps portfolio banners out of the existing About slider,
+// including while older versions of the website still use the Slider table.
+model ProjectBanner {
+  id        Int      @id @default(autoincrement())
+  photo     String
+  sortOrder Int      @default(0)
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([isActive, sortOrder])
+}
+
 model Newsletter {
   id           Int      @id @default(autoincrement())
   email        String   @unique

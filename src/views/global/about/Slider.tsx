@@ -29,7 +29,7 @@ const Slider = ({ slides }: { slides: SlidePublic[] }) => {
           pagination={{ clickable: true }}
           spaceBetween={0}
           slidesPerView={1}
-          className="lg:rounded-2xl rounded-md cursor-pointer"
+          className="about-slider lg:rounded-2xl rounded-md cursor-pointer"
         >
           {slides.map((slide) => (
             <SwiperSlide key={slide.id}>

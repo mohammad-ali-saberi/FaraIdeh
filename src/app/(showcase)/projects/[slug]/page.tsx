@@ -1,0 +1,43 @@
+import type { Metadata } from 'next';
+import { notFound } from 'next/navigation';
+import ProjectShowcase from '@/views/global/projects/showcase/ProjectShowcase';
+import { getShowcaseProject } from '@/views/global/projects/showcase/showcaseData';
+import { categoryLabels } from '@/features/projects/categories';
+import { getPublicSocialMedia } from '@/app/actions/getPublicSocialMedia';
+import { SocialMediaProvider } from '@/context/SocialMediaContext';
+
+type Props = {
+  params: Promise<{ slug: string }>;
+  searchParams: Promise<{ category?: string; preview?: string }>;
+};
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const project = await getShowcaseProject((await params).slug);
+  if (!project) return { robots: { index: false, follow: false } };
+  return {
+    title: project.name,
+    description: project.summary,
+    ...(project.localDraft
+      ? { robots: { index: false, follow: false } }
+      : { alternates: { canonical: `/projects/${project.slug}` } }),
+  };
+}
+
+export default async function ProjectPage({ params, searchParams }: Props) {
+  const project = await getShowcaseProject((await params).slug);
+  if (!project) notFound();
+  const { category, preview } = await searchParams;
+  const listPath =
+    process.env.NODE_ENV === 'development' && preview === '1' ? '/projects/preview' : '/projects';
+  const backHref =
+    category && category !== 'all' && Object.hasOwn(categoryLabels, category)
+      ? `${listPath}?category=${category}`
+      : listPath;
+
+  const content = <ProjectShowcase project={project} backHref={backHref} />;
+
+  if (project.localDraft) return content;
+  return (
+    <SocialMediaProvider socialMedia={await getPublicSocialMedia()}>{content}</SocialMediaProvider>
+  );
+}

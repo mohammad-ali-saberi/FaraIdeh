@@ -51,3 +51,7 @@ data/*.db
 data/*.db-journal
 prisma/data/*.db
 prisma/data/*.db-journal
+
+# Locally installed agent skills and per-machine settings (track skills-lock.json).
+/.agents/
+/.claude/

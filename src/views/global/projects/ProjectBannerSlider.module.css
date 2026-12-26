@@ -1,0 +1,119 @@
+.slider {
+  position: relative;
+  overflow: hidden;
+  border-radius: 0.5rem;
+  background: #f3f4f6;
+}
+
+.banner {
+  position: relative;
+  display: block;
+  height: clamp(110px, 16vw, 230px);
+  width: 100%;
+}
+
+.controls {
+  position: absolute;
+  z-index: 10;
+  width: max-content;
+  max-width: 90%;
+  left: 50%;
+  bottom: 10px;
+  transform: translateX(-50%);
+}
+
+.controls .pagination {
+  position: static;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: auto;
+  transform: none;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: rgb(0 0 0 / 38%);
+  backdrop-filter: blur(8px);
+}
+
+.pagination :global(.swiper-pagination-bullet) {
+  display: grid;
+  place-items: center;
+  width: 12px;
+  height: 20px;
+  margin: 0 !important;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  opacity: 1;
+}
+
+.pagination :global(.swiper-pagination-bullet)::after {
+  content: '';
+  box-sizing: border-box;
+  width: 8px;
+  height: 8px;
+  border: 2px solid var(--color-text-primary);
+  border-radius: 999px;
+  opacity: 0.65;
+  transition:
+    width 180ms ease,
+    opacity 180ms ease;
+}
+
+.pagination :global(.swiper-pagination-bullet-active) {
+  width: 28px;
+}
+
+.pagination :global(.swiper-pagination-bullet-active)::after {
+  width: 22px;
+  background: var(--color-text-primary);
+  opacity: 1;
+}
+
+.pagination :global(.swiper-pagination-bullet):focus-visible,
+.banner:focus-visible,
+.pause:focus-visible {
+  outline: 2px solid #ff6800;
+  outline-offset: -2px;
+}
+
+.pause {
+  position: absolute;
+  inset-inline-end: 100%;
+  top: 50%;
+  transform: translateY(-50%);
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border: 0;
+  border-radius: 999px;
+  color: white;
+  background: rgb(0 0 0 / 65%);
+  cursor: pointer;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.controls:hover .pause,
+.controls:focus-within .pause {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.pause:hover {
+  background: rgb(0 0 0 / 85%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pagination :global(.swiper-pagination-bullet)::after {
+    transition: none;
+  }
+}
+
+@media (hover: none) {
+  .pause {
+    opacity: 1;
+    pointer-events: auto;
+  }
+}

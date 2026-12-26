@@ -4,16 +4,17 @@ Version 1.0 (proposed for maintainer approval). Based on the checked-in Next.js 
 
 ## Read in this order
 
-| Guide | Purpose |
-| --- | --- |
-| [Contributing](../CONTRIBUTING.md) | Git workflow, branches, commits, PRs, reviews and merges |
-| [Design system](design-system.md) | Brand tokens, layout, typography, components, states and handoff |
-| [Development setup](development.md) | Local setup, environment, commands and database |
-| [Architecture](architecture.md) | Directory responsibilities, server/client boundaries, data flow and conventions |
-| [Quality gates](quality.md) | Release readiness, tests, accessibility, performance and CI plan |
-| [Deployment runbook](deployment.md) | Preview, release, database migration, verification and rollback |
-| [Security policy](../SECURITY.md) | Safe reporting and engineering requirements |
-| [Architecture decisions](adr/README.md) | Record important durable technical decisions |
+| Guide                                   | Purpose                                                                         |
+| --------------------------------------- | ------------------------------------------------------------------------------- |
+| [Contributing](../CONTRIBUTING.md)      | Git workflow, branches, commits, PRs, reviews and merges                        |
+| [Design system](design-system.md)       | Brand tokens, layout, typography, components, states and handoff                |
+| [Project showcase](project-showcase.md) | Portfolio design, publication rules, delivery stages and acceptance checks      |
+| [Development setup](development.md)     | Local setup, environment, commands and database                                 |
+| [Architecture](architecture.md)         | Directory responsibilities, server/client boundaries, data flow and conventions |
+| [Quality gates](quality.md)             | Release readiness, tests, accessibility, performance and CI plan                |
+| [Deployment runbook](deployment.md)     | Preview, release, database migration, verification and rollback                 |
+| [Security policy](../SECURITY.md)       | Safe reporting and engineering requirements                                     |
+| [Architecture decisions](adr/README.md) | Record important durable technical decisions                                    |
 
 ## Adoption sequence
 
