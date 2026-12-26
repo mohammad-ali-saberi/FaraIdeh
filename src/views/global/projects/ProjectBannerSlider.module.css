@@ -12,52 +12,65 @@
   width: 100%;
 }
 
-.slider :global(.swiper-horizontal > .swiper-pagination-bullets) {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 5px;
+.controls {
+  position: absolute;
+  z-index: 10;
   width: max-content;
   max-width: 90%;
   left: 50%;
-  right: auto;
   bottom: 10px;
   transform: translateX(-50%);
-  padding: 6px 9px;
+}
+
+.controls .pagination {
+  position: static;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: auto;
+  transform: none;
+  padding: 0 6px;
   border-radius: 999px;
   background: rgb(0 0 0 / 38%);
   backdrop-filter: blur(8px);
 }
 
-.slider :global(.swiper-pagination-bullet) {
+.pagination :global(.swiper-pagination-bullet) {
   display: grid;
   place-items: center;
-  width: 24px;
-  height: 24px;
+  width: 12px;
+  height: 20px;
   margin: 0 !important;
+  border: 0;
   border-radius: 999px;
   background: transparent;
   opacity: 1;
 }
 
-.slider :global(.swiper-pagination-bullet)::after {
+.pagination :global(.swiper-pagination-bullet)::after {
   content: '';
-  width: 7px;
-  height: 7px;
+  box-sizing: border-box;
+  width: 8px;
+  height: 8px;
+  border: 2px solid var(--color-text-primary);
   border-radius: 999px;
-  background: white;
   opacity: 0.65;
   transition:
     width 180ms ease,
     opacity 180ms ease;
 }
 
-.slider :global(.swiper-pagination-bullet-active)::after {
-  width: 20px;
+.pagination :global(.swiper-pagination-bullet-active) {
+  width: 28px;
+}
+
+.pagination :global(.swiper-pagination-bullet-active)::after {
+  width: 22px;
+  background: var(--color-text-primary);
   opacity: 1;
 }
 
-.slider :global(.swiper-pagination-bullet):focus-visible,
+.pagination :global(.swiper-pagination-bullet):focus-visible,
 .banner:focus-visible,
 .pause:focus-visible {
   outline: 2px solid #ff6800;
@@ -66,18 +79,26 @@
 
 .pause {
   position: absolute;
-  z-index: 10;
-  inset-inline-end: 8px;
-  top: 8px;
+  inset-inline-end: 100%;
+  top: 50%;
+  transform: translateY(-50%);
   display: grid;
   place-items: center;
-  width: 44px;
-  height: 44px;
+  width: 28px;
+  height: 28px;
   border: 0;
   border-radius: 999px;
   color: white;
   background: rgb(0 0 0 / 65%);
   cursor: pointer;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.controls:hover .pause,
+.controls:focus-within .pause {
+  opacity: 1;
+  pointer-events: auto;
 }
 
 .pause:hover {
@@ -85,7 +106,14 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .slider :global(.swiper-pagination-bullet)::after {
+  .pagination :global(.swiper-pagination-bullet)::after {
     transition: none;
+  }
+}
+
+@media (hover: none) {
+  .pause {
+    opacity: 1;
+    pointer-events: auto;
   }
 }

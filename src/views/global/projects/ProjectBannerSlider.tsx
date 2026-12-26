@@ -58,7 +58,7 @@ export default function ProjectBannerSlider({ banners }: { banners: ProjectBanne
           autoplay={
             multiple ? { delay: 1500, disableOnInteraction: false, pauseOnMouseEnter: true } : false
           }
-          pagination={multiple ? { clickable: true } : false}
+          pagination={multiple ? { clickable: true, el: `.${styles.pagination}` } : false}
           keyboard={{ enabled: multiple, onlyInViewport: true }}
           a11y={{
             paginationBulletMessage: 'نمایش بنر {{index}}',
@@ -88,19 +88,34 @@ export default function ProjectBannerSlider({ banners }: { banners: ProjectBanne
               </SwiperSlide>
             );
           })}
+          {multiple && (
+            <div slot="container-end" className={styles.controls}>
+              <div className={styles.pagination} />
+              {!reducedMotion && (
+                <button
+                  type="button"
+                  className={styles.pause}
+                  aria-label={paused ? 'پخش خودکار اسلایدر' : 'توقف پخش خودکار اسلایدر'}
+                  onClick={() => setPaused((previous) => !previous)}
+                >
+                  <svg
+                    aria-hidden="true"
+                    viewBox="0 0 24 24"
+                    width="14"
+                    height="14"
+                    fill="currentColor"
+                  >
+                    {paused ? (
+                      <path d="M8 5v14l12-7-12-7Z" />
+                    ) : (
+                      <path d="M7 5h4v14H7zM14 5h4v14h-4z" />
+                    )}
+                  </svg>
+                </button>
+              )}
+            </div>
+          )}
         </Swiper>
-        {multiple && !reducedMotion && (
-          <button
-            type="button"
-            className={styles.pause}
-            aria-label={paused ? 'پخش خودکار اسلایدر' : 'توقف پخش خودکار اسلایدر'}
-            onClick={() => setPaused((previous) => !previous)}
-          >
-            <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="currentColor">
-              {paused ? <path d="M8 5v14l12-7-12-7Z" /> : <path d="M7 5h4v14H7zM14 5h4v14h-4z" />}
-            </svg>
-          </button>
-        )}
       </section>
     </Container>
   );
