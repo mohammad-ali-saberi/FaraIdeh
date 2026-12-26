@@ -41,9 +41,18 @@ Visit http://localhost:3000. Prisma's migration history is PostgreSQL; a SQLite 
 
 Keep .env and other environment files out of Git; only .env.example is tracked. Never put secrets in NEXT*PUBLIC* variables, screenshots, test output or PR descriptions. Use different values in development, preview and production.
 
-## Agent-assisted UI review
+## Agent-assisted development and review
 
-The team uses `ui-ux-pro-max` (nextlevelbuilder) and `web-design-guidelines` (Vercel Labs). Their exact upstream revisions and integrity hashes are recorded in [skills-lock.json](../skills-lock.json). Restore the pinned skills through the same agent-skills installer in the local environment. The installed `.agents/` and `.claude/` directories (which may contain duplicate links or machine-local settings) are intentionally not versioned. For UI changes, use both skills alongside the existing design system and the project's quality gates; recommendations must not override approved interface decisions.
+The project's eight installed agent skills and their exact upstream revisions and integrity hashes are recorded in [skills-lock.json](../skills-lock.json). Restore the pinned skills through the same agent-skills installer in the local environment. The installed `.agents/` and `.claude/` directories (which may contain duplicate links or machine-local settings) are intentionally not versioned.
+
+| Skills                                                       | Use                                                             |
+| ------------------------------------------------------------ | --------------------------------------------------------------- |
+| `frontend-design`, `ui-ux-pro-max`, `web-design-guidelines`  | UI design, interaction, responsive and accessibility review     |
+| `vercel-react-best-practices`, `vercel-composition-patterns` | React/Next.js performance and component design                  |
+| `systematic-debugging`, `webapp-testing`                     | Root-cause investigation, browser testing and regression checks |
+| `security-best-practices`                                    | Framework-specific security review and secure implementation    |
+
+Apply the relevant skills alongside the existing design system and quality gates; recommendations must not override approved interface decisions. Review and commit updates to `skills-lock.json` separately from runtime code.
 
 ## Commands
 
