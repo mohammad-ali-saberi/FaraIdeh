@@ -1,8 +1,4 @@
 import type { ProjectShowcaseData } from './types';
-import deroCover from '@/assets/images/showcase/dero-cover.webp';
-import deroIntro from '@/assets/images/showcase/dero-1.webp';
-import deroExplore from '@/assets/images/showcase/dero-2.webp';
-import deroDetails from '@/assets/images/showcase/dero-3.webp';
 import faraidehCover from '@/assets/images/showcase/faraideh-cover.webp';
 import faraidehDesktop from '@/assets/images/showcase/faraideh-desktop.webp';
 import faraidehMobile from '@/assets/images/showcase/faraideh-mobile.webp';
@@ -25,7 +21,7 @@ export const reviewProjects: ProjectShowcaseData[] = [
       { label: 'حوزه', value: 'کشاورزی و مشارکت در تولید' },
     ],
     cover: {
-      src: deroCover,
+      src: '/images/projects/dero/dero-cover.webp',
       alt: 'دو موکاپ موبایل از ایده درو',
       title: 'معرفی درو',
       caption: 'بازسازی مفهومی با تصاویر معرفی موجود در مخزن درو',
@@ -42,19 +38,19 @@ export const reviewProjects: ProjectShowcaseData[] = [
     ],
     gallery: [
       {
-        src: deroIntro,
+        src: '/images/projects/dero/dero-1.webp',
         alt: 'موکاپ صفحه معرفی درو با تصویر کشاورز',
         title: 'آشنایی با ایده',
         caption: 'نمای معرفی به کاربر توضیح می‌دهد مشارکت میان چه کسانی شکل می‌گیرد.',
       },
       {
-        src: deroExplore,
+        src: '/images/projects/dero/dero-2.webp',
         alt: 'موکاپ یک درخواست باغ سیب با داده نمونه',
         title: 'مرور فرصت‌ها',
         caption: 'خلاصه موضوع، نوع فعالیت و محصول به شناخت سریع درخواست کمک می‌کند.',
       },
       {
-        src: deroDetails,
+        src: '/images/projects/dero/dero-3.webp',
         alt: 'موکاپ معرفی درخواست و تصویر ارتباط دو نفر',
         title: 'شناخت تولیدکننده',
         caption:

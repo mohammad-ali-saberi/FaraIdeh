@@ -95,7 +95,7 @@ const ProjectCard = ({
           <div className={contentCardStyles.hairline} />
 
           {/* Year */}
-          {year && (
+          {year && year !== '0' && (
             <div className="absolute top-3 right-3 flex items-center rounded-2xl border border-white/30 bg-white/15 px-3.5 py-1.5 backdrop-blur-md">
               <span className="font-yekanBakhFaNum text-sm font-bold text-white drop-shadow-[0_1px_6px_rgba(0,0,0,0.5)]">
                 {year}

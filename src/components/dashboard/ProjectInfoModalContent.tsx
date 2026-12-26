@@ -2,6 +2,8 @@
 
 // Next Imports
 import Image from 'next/image';
+import ShowcaseMarkdown from '@/views/global/projects/showcase/ShowcaseMarkdown';
+import { publicProjectLinks } from '@/features/projects/projectDetails';
 
 // Utils
 import { formatDate } from '@/utils/formatDate';
@@ -41,13 +43,24 @@ const ProjectInfoModalContent = ({ project }: ProjectInfoModalContentProps) => {
       {/* Name */}
       <div>
         <h3 className="font-iranYekan font-semibold text-gray-500 mb-2">نام پروژه</h3>
-        <p className="font-iranYekan text-lg text-gray-800">{project.name}</p>
+        <p className="font-iranYekan text-lg text-gray-800">
+          {project.name} {project.latinName && <span dir="ltr">({project.latinName})</span>}
+        </p>
+        <p dir="ltr" className="mt-2 break-all text-sm text-primary">
+          /projects/{project.slug}
+        </p>
+        {project.headline && (
+          <p className="mt-2 font-iranYekan text-gray-700">{project.headline}</p>
+        )}
+        {project.status && (
+          <p className="mt-2 font-iranYekan text-sm text-gray-500">وضعیت پروژه: {project.status}</p>
+        )}
       </div>
 
       {/* Description */}
       <div>
         <h3 className="font-iranYekan font-semibold text-gray-500 mb-2">توضیحات</h3>
-        <p className="font-iranYekan text-gray-700 leading-7">{project.description}</p>
+        <ShowcaseMarkdown source={project.description} />
       </div>
 
       {/* Category & Year & Views */}
@@ -58,7 +71,9 @@ const ProjectInfoModalContent = ({ project }: ProjectInfoModalContentProps) => {
         </div>
         <div className="bg-gray-50 p-3 rounded-lg">
           <p className="font-iranYekan text-xs text-gray-500 mb-1">سال</p>
-          <p className="font-yekanBakhFaNum font-semibold text-gray-800">{project.year}</p>
+          <p className="font-yekanBakhFaNum font-semibold text-gray-800">
+            {project.year || 'ثبت نشده'}
+          </p>
         </div>
         <div className="bg-gray-50 p-3 rounded-lg">
           <p className="font-iranYekan text-xs text-gray-500 mb-1">بازدید</p>
@@ -74,21 +89,54 @@ const ProjectInfoModalContent = ({ project }: ProjectInfoModalContentProps) => {
         </div>
       )}
 
-      {/* Project Link */}
-      {project.projectLink && (
-        <div>
-          <h3 className="font-iranYekan font-semibold text-gray-500 mb-2">لینک پروژه</h3>
+      {publicProjectLinks(project).map((link) => (
+        <div key={link.kind}>
+          <h3 className="font-iranYekan font-semibold text-gray-500 mb-2">
+            {link.kind === 'website'
+              ? 'وب‌سایت پروژه'
+              : link.kind === 'github'
+                ? 'GitHub'
+                : 'Figma'}
+          </h3>
           <a
-            href={project.projectLink}
+            href={link.href}
             target="_blank"
             rel="noopener noreferrer"
             className="text-primary hover:underline break-all"
+            dir="ltr"
           >
-            {project.projectLink}
+            {link.href}
           </a>
         </div>
+      ))}
+      {project.facts.length > 0 && (
+        <dl className="grid gap-3 sm:grid-cols-2">
+          {project.facts.map((fact, i) => (
+            <div key={i} className="rounded-lg bg-gray-50 p-3">
+              <dt className="text-xs text-gray-500">{fact.label}</dt>
+              <dd className="mt-1 text-sm text-meta-ink">{fact.value}</dd>
+            </div>
+          ))}
+        </dl>
       )}
-
+      {project.overview.map((row, i) => (
+        <section key={i}>
+          <h3 className="font-iranYekan font-semibold text-gray-500 mb-2">{row.title}</h3>
+          <ShowcaseMarkdown source={row.text} />
+        </section>
+      ))}
+      {project.outcome && (
+        <section>
+          <h3 className="font-iranYekan font-semibold text-gray-500 mb-2">خروجی پروژه</h3>
+          <ShowcaseMarkdown source={project.outcome} />
+        </section>
+      )}
+      {project.contributors.length > 0 && (
+        <section>
+          <h3 className="font-iranYekan font-semibold text-gray-500 mb-2">همکاران</h3>
+          <p className="text-sm text-meta-ink">{project.contributors.join('، ')}</p>
+        </section>
+      )}
       {/* Technologies */}
       {technologies.length > 0 && (
         <div>

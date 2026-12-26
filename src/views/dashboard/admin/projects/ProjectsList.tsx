@@ -60,7 +60,16 @@ const ProjectsList = ({ projects }: ProjectsListProps) => {
   return (
     <>
       <div className="px-12 mt-12 relative">
-        <div className="h-176 overflow-y-scroll grid grid-cols-3 gap-y-9 gap-x-12 pb-2">
+        {projects.some((project) => project.schemaPending) && (
+          <p
+            role="status"
+            className="mb-4 rounded-lg border border-orange/30 bg-orange/5 p-3 font-iranYekan text-sm text-meta-ink"
+          >
+            مهاجرت دیتابیس پروژه‌ها در انتظار اجراست؛ اطلاعات فعلی به‌صورت خواندنی نمایش داده
+            می‌شود.
+          </p>
+        )}
+        <div className="h-176 overflow-y-scroll grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-y-9 gap-x-8 pb-2 content-start">
           {projects.length === 0 ? (
             <div className="col-span-3 flex flex-col items-center justify-center h-full">
               <Image
@@ -79,7 +88,10 @@ const ProjectsList = ({ projects }: ProjectsListProps) => {
                 'https://res.cloudinary.com/ye11utoz/image/upload/f_auto,q_auto/images_eusf_eshcob';
 
               return (
-                <div key={project.id} className="bg-white shadow rounded-xl h-130 relative">
+                <div
+                  key={project.id}
+                  className="bg-white shadow rounded-xl overflow-hidden flex flex-col min-w-0"
+                >
                   {/* Image & Views & Active Status */}
                   <div className="relative w-full h-72 overflow-hidden rounded-t-xl">
                     {/* Image */}
@@ -115,24 +127,47 @@ const ProjectsList = ({ projects }: ProjectsListProps) => {
                   </div>
 
                   {/* Detail */}
-                  <div className="px-8 pt-7">
+                  <div className="px-5 pt-5 space-y-3">
                     {/* Title */}
                     <p className="text-meta-ink font-iranYekan font-extrabold text-2xl line-clamp-1">
                       {project.name}
                     </p>
 
                     {/* Description */}
-                    <p className="line-clamp-2 text-meta-muted font-iranYekan leading-8 mt-3">
+                    <div className="flex flex-wrap items-center justify-between gap-2 font-iranYekan text-xs">
+                      <span dir="ltr" className="min-w-0 break-all text-meta-muted">
+                        /projects/{project.slug}
+                      </span>
+                      <Link
+                        href={`/projects/admin-preview/${project.id}`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="font-semibold text-primary hover:underline"
+                      >
+                        پیش‌نمایش
+                      </Link>
+                      {project.isActive && (
+                        <Link
+                          href={`/projects/${project.slug}`}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="font-semibold text-primary hover:underline"
+                        >
+                          صفحه عمومی
+                        </Link>
+                      )}
+                    </div>
+                    <p className="line-clamp-2 text-meta-muted font-iranYekan leading-8">
                       {project.description}
                     </p>
                   </div>
 
                   {/* Action Buttons */}
-                  <div className="grid grid-cols-3 gap-5 px-8 absolute bottom-7 w-full">
+                  <div className="mt-auto grid grid-cols-3 gap-2 p-5 w-full text-sm">
                     {/* Active/Inactive Button */}
                     <button
                       onClick={() => handleToggleActive(project)}
-                      disabled={loading}
+                      disabled={loading || project.schemaPending}
                       className="text-primary font-iranYekan border border-primary outline-none rounded-md flex items-center justify-center gap-2 py-2.5 group hover:bg-primary hover:text-white transition-all duration-200 cursor-pointer"
                     >
                       {project.isActive ? (

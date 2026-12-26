@@ -77,8 +77,8 @@ export default function ProjectCaseStudy({ project }: { project: ProjectShowcase
                     <ProfileIcon kind="facts" /> شناسنامه پروژه
                   </h3>
                   <dl className={styles.facts}>
-                    {facts.map(({ label, value }) => (
-                      <div key={label}>
+                    {facts.map(({ label, value }, index) => (
+                      <div key={`${label}-${index}`}>
                         <dt>{label}</dt>
                         <dd>{value}</dd>
                       </div>

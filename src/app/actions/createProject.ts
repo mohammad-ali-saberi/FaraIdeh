@@ -2,67 +2,38 @@
 
 import { prisma } from '@/libs/prisma';
 import { requireAdmin } from '@/libs/auth';
-import { CreateProjectInput, CreateProjectResponse } from '@/types/ProjectsType';
+import type { CreateProjectInput, CreateProjectResponse } from '@/types/ProjectsType';
 import { revalidatePath, revalidateTag } from 'next/cache';
-
 import { CACHE_TAGS } from '@/libs/cacheTags';
+import { validateProjectInput } from '@/features/projects/projectDetails';
+import { isMissingProjectSchema } from '@/features/projects/projectSchemaCompatibility';
 
-export async function createProject(data: CreateProjectInput): Promise<CreateProjectResponse> {
+export async function createProject(input: CreateProjectInput): Promise<CreateProjectResponse> {
   await requireAdmin();
+  const result = validateProjectInput(input);
+  if (!result.success) return result;
+  const data = result.data;
   try {
-    // Validation
-    if (!data.name || !data.description || !data.category) {
-      return {
-        success: false,
-        message: 'لطفاً تمام فیلدهای الزامی را پر کنید',
-      };
-    }
-
-    if (data.technologies.length === 0) {
-      return {
-        success: false,
-        message: 'لطفاً حداقل یک تکنولوژی وارد کنید',
-      };
-    }
-
-    if (data.photos.length === 0) {
-      return {
-        success: false,
-        message: 'لطفاً حداقل یک عکس وارد کنید',
-      };
-    }
-
-    // Create project
     const project = await prisma.project.create({
-      data: {
-        name: data.name,
-        description: data.description,
-        year: data.year,
-        category: data.category,
-        projectLink: data.projectLink || null,
-        requesterName: data.requesterName || null,
-        technologies: data.technologies,
-        photos: data.photos,
-        isActive: true,
-        viewCount: 0,
-      },
+      data: { ...data, slugHistory: { create: { slug: data.slug } }, viewCount: 0 },
+      select: { id: true },
     });
-
-    // Revalidate paths
     revalidateTag(CACHE_TAGS.projects);
     revalidatePath('/admin/projects');
     revalidatePath('/projects');
-
-    return {
-      success: true,
-      message: 'پروژه با موفقیت ایجاد شد',
-      projectId: project.id,
-    };
+    revalidatePath('/');
+    revalidatePath('/sitemap.xml');
+    return { success: true, message: 'پروژه با موفقیت ایجاد شد', projectId: project.id };
   } catch (error) {
+    if (isMissingProjectSchema(error))
+      return {
+        success: false,
+        message:
+          'مهاجرت دیتابیس پروژه‌ها هنوز انجام نشده است. پس از به‌روزرسانی دیتابیس دوباره تلاش کنید.',
+      };
+    if (typeof error === 'object' && error !== null && 'code' in error && error.code === 'P2002')
+      return { success: false, message: 'این نامک قبلاً استفاده شده است؛ نامک دیگری انتخاب کنید.' };
     console.error('Error creating project:', error);
-    return {
-      success: false,
-      message: 'خطا در ایجاد پروژه. لطفاً دوباره تلاش کنید.',
-    };
+    return { success: false, message: 'خطا در ایجاد پروژه. لطفاً دوباره تلاش کنید.' };
   }
 }
