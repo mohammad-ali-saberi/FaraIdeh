@@ -69,7 +69,7 @@ Apply the relevant skills alongside the existing design system and quality gates
 | pnpm exec prisma migrate dev --name descriptive_change | Create/apply local migration                         |
 | pnpm exec prisma migrate status                        | Inspect migration status                             |
 
-Husky hooks are installed by the prepare script and Prisma Client by postinstall. Run `pnpm test:auth` for the authorization regression suite. See the [quality guide](quality.md) for the manual checks and proposed automation.
+Husky hooks are installed by the prepare script and Prisma Client by postinstall. Run `pnpm test:auth` for the authorization regression suite and `pnpm test:showcase` for project data and link validation. See the [quality guide](quality.md) for the manual checks and proposed automation.
 
 ## Editing database and dependencies
 

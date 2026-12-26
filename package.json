@@ -19,7 +19,8 @@
     "prepare": "husky",
     "format": "prettier . --write",
     "typecheck": "tsc --noEmit",
-    "test:auth": "node --test tests/admin-access.test.mjs"
+    "test:auth": "node --test tests/admin-access.test.mjs",
+    "test:showcase": "node --test tests/project-showcase.test.mjs"
   },
   "prisma": {
     "seed": "ts-node --compiler-options {\"module\":\"commonjs\"} prisma/seed.ts"
