@@ -1,0 +1,91 @@
+.slider {
+  position: relative;
+  overflow: hidden;
+  border-radius: 0.5rem;
+  background: #f3f4f6;
+}
+
+.banner {
+  position: relative;
+  display: block;
+  height: clamp(110px, 16vw, 230px);
+  width: 100%;
+}
+
+.slider :global(.swiper-horizontal > .swiper-pagination-bullets) {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  width: max-content;
+  max-width: 90%;
+  left: 50%;
+  right: auto;
+  bottom: 10px;
+  transform: translateX(-50%);
+  padding: 6px 9px;
+  border-radius: 999px;
+  background: rgb(0 0 0 / 38%);
+  backdrop-filter: blur(8px);
+}
+
+.slider :global(.swiper-pagination-bullet) {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  margin: 0 !important;
+  border-radius: 999px;
+  background: transparent;
+  opacity: 1;
+}
+
+.slider :global(.swiper-pagination-bullet)::after {
+  content: '';
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  background: white;
+  opacity: 0.65;
+  transition:
+    width 180ms ease,
+    opacity 180ms ease;
+}
+
+.slider :global(.swiper-pagination-bullet-active)::after {
+  width: 20px;
+  opacity: 1;
+}
+
+.slider :global(.swiper-pagination-bullet):focus-visible,
+.banner:focus-visible,
+.pause:focus-visible {
+  outline: 2px solid #ff6800;
+  outline-offset: -2px;
+}
+
+.pause {
+  position: absolute;
+  z-index: 10;
+  inset-inline-end: 8px;
+  top: 8px;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 999px;
+  color: white;
+  background: rgb(0 0 0 / 65%);
+  cursor: pointer;
+}
+
+.pause:hover {
+  background: rgb(0 0 0 / 85%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .slider :global(.swiper-pagination-bullet)::after {
+    transition: none;
+  }
+}

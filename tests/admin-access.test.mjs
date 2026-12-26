@@ -279,3 +279,76 @@ test('verification requires expiry and accepts only valid signed claims', async 
   assert.equal(await auth.verifyToken(unknownRole), null);
   assert.deepEqual(await auth.verifyToken(normalToken), claims);
 });
+
+const bannerActions = load('src/app/actions/projectBannerActions.ts');
+const bannerData = load('src/features/projects/projectBannerData.ts');
+const { projectBannerImageUrl } = load('src/features/projects/projectBanners.ts');
+const { projectWebsite } = load('src/features/projects/projectLinks.ts');
+
+for (const [scenario, token, user, unavailable] of denied) {
+  test('project banner admin access rejects ' + scenario, async () => {
+    reset(token, user, unavailable);
+    assert.equal(
+      (await bannerActions.createProjectBanner('https://example.com/banner.webp')).success,
+      false,
+    );
+    assert.equal((await bannerActions.deleteProjectBanner(1)).success, false);
+    assert.equal((await bannerActions.toggleProjectBannerActive(1, false)).success, false);
+    assert.ok((await bannerData.getAdminProjectBanners()).error);
+    assert.equal(reads.length, 0);
+    assert.equal(writes.length, 0);
+  });
+}
+
+test('project banner admin validation rejects unsafe input and allows valid writes', async () => {
+  reset(normalToken);
+  assert.equal(
+    (await bannerActions.createProjectBanner('http://example.com/banner.webp')).success,
+    false,
+  );
+  assert.equal((await bannerActions.deleteProjectBanner(-1)).success, false);
+  assert.equal((await bannerActions.toggleProjectBannerActive(1, 'false')).success, false);
+  assert.equal(writes.length, 0);
+  assert.equal(
+    (await bannerActions.createProjectBanner('https://example.com/banner.webp')).success,
+    true,
+  );
+  assert.equal((await bannerActions.deleteProjectBanner(1)).success, true);
+  assert.equal((await bannerActions.toggleProjectBannerActive(1, false)).success, true);
+  assert.equal(writes.length, 3);
+  assert.ok(writes.every((write) => write.model === 'projectBanner'));
+});
+
+test('public banner listing only queries active banners without an admin session', async () => {
+  reset(undefined);
+  assert.deepEqual(await bannerData.getPublicProjectBanners(), []);
+  assert.equal(authReads, 0);
+  assert.equal(writes.length, 0);
+  assert.equal(reads[0].model, 'projectBanner');
+  assert.deepEqual(reads[0].query.where, { isActive: true });
+});
+
+test('project image and website URL helpers reject unsafe schemes and credentials', () => {
+  for (const input of [
+    'javascript:alert(1)',
+    'http://example.com/banner.webp',
+    'https://user:pass@example.com/a',
+    'https://127.0.0.1/a',
+    'https://host.internal/a',
+  ]) {
+    assert.equal(projectBannerImageUrl(input), undefined);
+  }
+  assert.equal(
+    projectBannerImageUrl('https://example.com/banner.webp'),
+    'https://example.com/banner.webp',
+  );
+  for (const input of [
+    'javascript:alert(1)',
+    '//example.com',
+    'https://user:pass@example.com',
+    'https://example.com\\foo',
+  ]) {
+    assert.equal(projectWebsite(input), undefined);
+  }
+  assert.equal(projectWebsite('example.com'), 'https://example.com/');
+});

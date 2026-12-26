@@ -54,6 +54,8 @@ One meaningful H1 per page, then H2/H3 in order. In `LargeLabel`, the English de
 
 ## 3. Spacing, layout, responsive behavior
 
+**Project gallery invariant.** Keep the existing [project list](../src/views/global/projects/Projects.tsx) and [home gallery](../src/views/global/home/Projects.tsx) staggered. At `lg` and above, use three RTL columns with start offsets of 4rem, 0 and 7rem from right to left, 2.5rem gaps and natural card heights. Below `lg`, keep the original single-column order. Preserve the current cover, arrow, radii and hover treatment even with sparse results. See [project showcase](project-showcase.md) for the restored hero, compact image-only banner using the original Container, and detail navigation. Keep public view counts hidden while preserving the original card design. Apply the requested ExtraBold correction only to newly introduced showcase styles; leave global font definitions and existing components unchanged.
+
 Use Tailwind's spacing scale (4px base): 4, 8, 12, 16, 20, 24, 32, 40, 48, 64, 96px. Avoid unrelated arbitrary values; use exceptions only when matching the baseline. `Container` implements `container mx-auto px-4 sm:px-6 lg:px-8`: 16/24/32px horizontal padding. Use it for standard site sections. Cards use p-3 (12px) and content px-2/pt-5/pb-7 (8/20/28px); section rhythm uses mt-16/lg:mt-24 (64/96px) in the existing order callout.
 
 | Breakpoint  | Width  |

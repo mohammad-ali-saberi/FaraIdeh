@@ -15,9 +15,10 @@ const columnOffsetClasses = ['md:mt-16', '', 'md:mt-28'];
 interface ProjectsProps {
   projects: ProjectsType[];
   selectedCategory: ProjectCategory;
+  preview?: boolean;
 }
 
-const Projects = ({ projects, selectedCategory }: ProjectsProps) => {
+const Projects = ({ projects, selectedCategory, preview = false }: ProjectsProps) => {
   const hasData = projects.length > 0;
   const columnizedProjects = hasData ? columnize(projects, 3) : [];
 
@@ -41,7 +42,12 @@ const Projects = ({ projects, selectedCategory }: ProjectsProps) => {
               {/* Mobile */}
               <div className="grid grid-cols-1 gap-10 lg:hidden">
                 {projects.map((project) => (
-                  <ProjectCard key={`mobile-${project.id}`} {...project} />
+                  <ProjectCard
+                    key={`mobile-${project.id}`}
+                    {...project}
+                    returnCategory={selectedCategory}
+                    preview={preview}
+                  />
                 ))}
               </div>
 
@@ -53,7 +59,12 @@ const Projects = ({ projects, selectedCategory }: ProjectsProps) => {
                     className={`flex flex-col gap-10 ${columnOffsetClasses[columnIndex]}`}
                   >
                     {columnProjects.map((project) => (
-                      <ProjectCard key={`desktop-${project.id}`} {...project} />
+                      <ProjectCard
+                        key={`desktop-${project.id}`}
+                        {...project}
+                        returnCategory={selectedCategory}
+                        preview={preview}
+                      />
                     ))}
                   </div>
                 ))}

@@ -18,7 +18,9 @@ import ArrowRightIcon from '@/components/icons/ArrowRightIcon';
 import { trackProjectView } from '@/app/actions/trackProjectView';
 
 // Utils
-import { normalizeUrl } from '@/utils/normalizeUrl';
+import { projectSlug } from './showcase/publicProjects';
+import { projectWebsite } from '@/features/projects/projectLinks';
+import type { ProjectCategory } from '@/features/projects/categories';
 
 const ProjectCard = ({
   id,
@@ -26,12 +28,20 @@ const ProjectCard = ({
   description,
   photo,
   projectLink,
+  detailSlug,
+  localDraft,
   requesterName,
   technologies,
-  viewCount,
   year,
-}: ProjectsType) => {
-  const href = normalizeUrl(projectLink);
+  returnCategory = 'all',
+  preview = false,
+}: ProjectsType & { returnCategory?: ProjectCategory; preview?: boolean }) => {
+  const website = projectWebsite(projectLink);
+  const params = new URLSearchParams();
+  if (returnCategory !== 'all') params.set('category', returnCategory);
+  if (preview) params.set('preview', '1');
+  const href =
+    website ?? `/projects/${detailSlug ?? projectSlug(id)}${params.size ? `?${params}` : ''}`;
   const [hasViewed, setHasViewed] = useState(false);
 
   const technologyList = technologies
@@ -40,7 +50,6 @@ const ProjectCard = ({
         .map((technology) => technology.trim())
         .filter(Boolean)
     : [];
-  const views = Number(viewCount);
 
   useEffect(() => {
     const viewedProjects = JSON.parse(localStorage.getItem('viewedProjects') || '[]') as number[];
@@ -48,7 +57,7 @@ const ProjectCard = ({
   }, [id]);
 
   const handleProjectClick = async () => {
-    if (hasViewed) return;
+    if (process.env.NODE_ENV === 'development' || localDraft || hasViewed) return;
 
     try {
       const success = await trackProjectView(id);
@@ -73,8 +82,8 @@ const ProjectCard = ({
     <ContentCard>
       <Link
         href={href}
-        target="_blank"
-        rel="noopener noreferrer"
+        target={website ? '_blank' : undefined}
+        rel={website ? 'noopener noreferrer' : undefined}
         onClick={handleProjectClick}
         className={`block ${contentCardStyles.linkFocus}`}
       >
@@ -92,20 +101,10 @@ const ProjectCard = ({
           <div className={contentCardStyles.hairline} />
 
           {/* Year */}
-          <div className="absolute top-3 right-3 flex items-center rounded-2xl border border-white/30 bg-white/15 px-3.5 py-1.5 backdrop-blur-md">
-            <span className="font-yekanBakhFaNum text-sm font-bold text-white drop-shadow-[0_1px_6px_rgba(0,0,0,0.5)]">
-              {year}
-            </span>
-          </div>
-
-          {/* Views */}
-          {views > 0 && (
-            <div className="absolute right-3 bottom-3 flex items-center gap-1 rounded-2xl border border-white/30 bg-white/15 px-3 py-1.5 backdrop-blur-md">
-              <span className="font-yekanBakhFaNum text-xs font-bold text-white drop-shadow-[0_1px_6px_rgba(0,0,0,0.5)]">
-                {viewCount}
-              </span>
-              <span className="font-iranYekan text-[11px] text-white/85 drop-shadow-[0_1px_6px_rgba(0,0,0,0.5)]">
-                بازدید
+          {year && (
+            <div className="absolute top-3 right-3 flex items-center rounded-2xl border border-white/30 bg-white/15 px-3.5 py-1.5 backdrop-blur-md">
+              <span className="font-yekanBakhFaNum text-sm font-bold text-white drop-shadow-[0_1px_6px_rgba(0,0,0,0.5)]">
+                {year}
               </span>
             </div>
           )}

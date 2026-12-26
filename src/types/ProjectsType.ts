@@ -7,6 +7,8 @@ export type ProjectsType = {
   year: string;
   viewCount: string;
   projectLink?: string | null;
+  detailSlug?: string;
+  localDraft?: boolean;
   photo: string;
   category: string;
 };
