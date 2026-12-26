@@ -2,78 +2,54 @@
 
 import { prisma } from '@/libs/prisma';
 import { requireAdmin } from '@/libs/auth';
-import { UpdateProjectInput, UpdateProjectResponse } from '@/types/ProjectsType';
+import type { UpdateProjectInput, UpdateProjectResponse } from '@/types/ProjectsType';
 import { revalidatePath, revalidateTag } from 'next/cache';
-
 import { CACHE_TAGS } from '@/libs/cacheTags';
+import { validateProjectInput } from '@/features/projects/projectDetails';
+import { isMissingProjectSchema } from '@/features/projects/projectSchemaCompatibility';
 
-export async function updateProject(data: UpdateProjectInput): Promise<UpdateProjectResponse> {
+export async function updateProject(input: UpdateProjectInput): Promise<UpdateProjectResponse> {
   await requireAdmin();
+  const id = input?.id;
+  if (!Number.isSafeInteger(id) || id <= 0 || id > 2147483647)
+    return { success: false, message: 'شناسه پروژه نامعتبر است.' };
+  const result = validateProjectInput(input, id);
+  if (!result.success) return result;
+  const data = result.data;
   try {
-    // Validation
-    if (!data.name || !data.description || !data.category) {
-      return {
-        success: false,
-        message: 'لطفاً تمام فیلدهای الزامی را پر کنید',
-      };
-    }
-
-    if (data.technologies.length === 0) {
-      return {
-        success: false,
-        message: 'لطفاً حداقل یک تکنولوژی وارد کنید',
-      };
-    }
-
-    if (data.photos.length === 0) {
-      return {
-        success: false,
-        message: 'لطفاً حداقل یک عکس وارد کنید',
-      };
-    }
-
-    // Check if project exists
-    const existingProject = await prisma.project.findUnique({
-      where: { id: data.id },
+    const existing = await prisma.project.findUnique({
+      where: { id },
+      select: { id: true, slug: true },
     });
-
-    if (!existingProject) {
-      return {
-        success: false,
-        message: 'پروژه مورد نظر یافت نشد',
-      };
-    }
-
-    // Update project
+    if (!existing) return { success: false, message: 'پروژه مورد نظر یافت نشد' };
+    const reservation = await prisma.projectSlug.findUnique({
+      where: { slug: data.slug },
+      select: { projectId: true },
+    });
+    if (reservation && reservation.projectId !== id)
+      return { success: false, message: 'این نامک برای پروژه دیگری رزرو شده است.' };
+    // Nested writes are atomic. The unique slug registry prevents a race from stealing another project's old URL.
     await prisma.project.update({
-      where: { id: data.id },
-      data: {
-        name: data.name,
-        description: data.description,
-        year: data.year,
-        category: data.category,
-        projectLink: data.projectLink || null,
-        requesterName: data.requesterName || null,
-        technologies: data.technologies,
-        photos: data.photos,
-      },
+      where: { id },
+      data: { ...data, ...(!reservation ? { slugHistory: { create: { slug: data.slug } } } : {}) },
     });
-
-    // Revalidate paths
     revalidateTag(CACHE_TAGS.projects);
     revalidatePath('/admin/projects');
     revalidatePath('/projects');
-    revalidatePath(`/admin/projects/edit/${data.id}`);
-
-    return {
-      success: true,
-      message: 'پروژه با موفقیت به‌روزرسانی شد',
-    };
+    revalidatePath('/');
+    revalidatePath('/sitemap.xml');
+    revalidatePath(`/admin/projects/edit/${id}`);
+    return { success: true, message: 'پروژه با موفقیت به‌روزرسانی شد' };
   } catch (error) {
+    if (isMissingProjectSchema(error))
+      return {
+        success: false,
+        message:
+          'مهاجرت دیتابیس پروژه‌ها هنوز انجام نشده است. پس از به‌روزرسانی دیتابیس دوباره تلاش کنید.',
+      };
+    if (typeof error === 'object' && error !== null && 'code' in error && error.code === 'P2002')
+      return { success: false, message: 'این نامک قبلاً استفاده شده است؛ نامک دیگری انتخاب کنید.' };
     console.error('Error updating project:', error);
-    return {
-      success: false,
-      message: 'خطا در به‌روزرسانی پروژه. لطفاً دوباره تلاش کنید.',
-    };
+    return { success: false, message: 'خطا در به‌روزرسانی پروژه. لطفاً دوباره تلاش کنید.' };
   }
 }

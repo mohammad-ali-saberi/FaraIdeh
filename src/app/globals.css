@@ -71,9 +71,9 @@
 }
 
 /* ==========================================================================
-   CSS Variables (Swiper Pagination)
+   About Slider Pagination Variables
    ========================================================================== */
-:root {
+.about-slider {
   --bullet-size: clamp(6px, 1.4vw, 10px);
   --bullet-gap: clamp(2px, 0.6vw, 3px);
   --bullet-border: clamp(1px, 0.25vw, 2px);
@@ -121,21 +121,21 @@ html {
 }
 
 /* ==========================================================================
-   Swiper Pagination Bullets
+   About Slider Pagination Bullets
    ========================================================================== */
-.swiper-pagination-bullet {
+.about-slider .swiper-pagination-bullet {
   width: var(--bullet-size);
   height: var(--bullet-size);
   border-radius: 9999px;
 }
 
-.swiper-pagination-bullet:not(.swiper-pagination-bullet-active) {
+.about-slider .swiper-pagination-bullet:not(.swiper-pagination-bullet-active) {
   background: transparent !important;
   border: var(--bullet-border) solid var(--swiper-pagination-bullet-inactive-color);
   opacity: var(--swiper-pagination-bullet-inactive-opacity, 1);
 }
 
-.swiper-pagination-bullet.swiper-pagination-bullet-active {
+.about-slider .swiper-pagination-bullet.swiper-pagination-bullet-active {
   background: var(--swiper-pagination-color) !important;
   border: 0;
   transform: scale(1.15);

@@ -18,15 +18,22 @@ import TrashIcon from '@/components/icons/dashboard/TrashIcon';
 import { createSlider } from '@/app/actions/createSlider';
 import { deleteSlider } from '@/app/actions/deleteSlider';
 import { toggleSliderActive } from '@/app/actions/toggleSliderActive';
+import {
+  createProjectBanner,
+  deleteProjectBanner,
+  toggleProjectBannerActive,
+} from '@/app/actions/projectBannerActions';
 
 // Types
 import type { Slide } from '@/types/SlidesType';
 
 type SliderManagementProps = {
   initialSliders: Slide[];
+  section: 'about' | 'projects';
 };
 
-const SliderManagement = ({ initialSliders }: SliderManagementProps) => {
+const SliderManagement = ({ initialSliders, section }: SliderManagementProps) => {
+  const isProjects = section === 'projects';
   const [photo, setPhoto] = useState('');
   const [sliders, setSliders] = useState<Slide[]>(initialSliders);
   const [isPending, startTransition] = useTransition();
@@ -48,7 +55,7 @@ const SliderManagement = ({ initialSliders }: SliderManagementProps) => {
     if (!photo.trim()) return;
 
     startTransition(async () => {
-      const result = await createSlider(photo);
+      const result = await (isProjects ? createProjectBanner(photo) : createSlider(photo));
 
       if (result.success && result.data) {
         setSliders((prev) => [...prev, result.data as Slide]);
@@ -75,7 +82,7 @@ const SliderManagement = ({ initialSliders }: SliderManagementProps) => {
     setDeleteModal({ open: false, id: null });
 
     startTransition(async () => {
-      const result = await deleteSlider(id);
+      const result = await (isProjects ? deleteProjectBanner(id) : deleteSlider(id));
 
       if (result.success) {
         setSliders((prev) => prev.filter((slider) => slider.id !== id));
@@ -92,7 +99,9 @@ const SliderManagement = ({ initialSliders }: SliderManagementProps) => {
 
   const handleToggleActive = async (id: number, currentStatus: boolean) => {
     startTransition(async () => {
-      const result = await toggleSliderActive(id, !currentStatus);
+      const result = await (isProjects
+        ? toggleProjectBannerActive(id, !currentStatus)
+        : toggleSliderActive(id, !currentStatus));
 
       if (result.success) {
         setSliders((prev) =>
@@ -120,13 +129,13 @@ const SliderManagement = ({ initialSliders }: SliderManagementProps) => {
       {/* Toast Notification */}
       {toast.show && <Toast message={toast.message} type={toast.type} onClose={handleCloseToast} />}
 
-      <div className="px-12 mt-7 py-5 h-181 overflow-y-scroll">
+      <div className="px-12 mt-3 py-5 h-[min(42rem,calc(100vh-15rem))] overflow-y-auto">
         {/* Form */}
         <form onSubmit={handleSubmit} className="grid grid-cols-12 rtl w-full gap-x-5">
           {/* Photo */}
           <div className="col-span-11">
             <Input
-              type="text"
+              type={isProjects ? 'url' : 'text'}
               name="photo"
               id="photo"
               value={photo}
@@ -143,11 +152,18 @@ const SliderManagement = ({ initialSliders }: SliderManagementProps) => {
           <button
             type="submit"
             disabled={isPending || !photo.trim()}
-            className="col-span-1 py-3 bg-orange font-iranYekan outline-none text-lg text-white rounded-lg cursor-pointer border-b-4 border-cta-depth-border hover:border-transparent hover:translate-y-1 transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed"
+            className="col-span-1 py-3 bg-orange font-iranYekan focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary text-lg text-white rounded-lg cursor-pointer border-b-4 border-cta-depth-border hover:border-transparent hover:translate-y-1 transition-[border-color,transform] motion-reduce:transition-none motion-reduce:hover:translate-y-0 duration-200 disabled:opacity-50 disabled:cursor-not-allowed"
           >
             {isPending ? 'در حال...' : 'افزودن'}
           </button>
         </form>
+
+        {isProjects && (
+          <p className="font-iranYekan mt-3 text-xs leading-6 text-text-description">
+            لینک مستقیم HTTPS تصویر را وارد کنید. برای نمایش بهتر، بنر عریض با نسبت تقریبی ۶ به ۱
+            پیشنهاد می‌شود.
+          </p>
+        )}
 
         {/* Sliders Grid */}
         <div className="grid grid-cols-3 mt-10 gap-x-12 gap-y-8">
@@ -163,11 +179,16 @@ const SliderManagement = ({ initialSliders }: SliderManagementProps) => {
             </div>
           ) : (
             sliders.map((slider) => (
-              <div key={slider.id} className="relative w-full h-80 overflow-hidden rounded-xl">
+              <div
+                key={slider.id}
+                className={`relative w-full overflow-hidden rounded-xl ${isProjects ? 'aspect-[3/1] bg-white' : 'h-80'}`}
+              >
                 <Image
                   src={slider.photo}
                   alt={slider.caption || 'اسلایدر'}
                   fill
+                  unoptimized={isProjects}
+                  sizes="33vw"
                   className="object-cover object-center"
                 />
 
@@ -175,6 +196,7 @@ const SliderManagement = ({ initialSliders }: SliderManagementProps) => {
                   <button
                     type="button"
                     onClick={() => handleDeleteClick(slider.id)}
+                    aria-label="حذف تصویر"
                     disabled={isPending}
                     className="bg-primary rounded-lg p-2 border border-white cursor-pointer group hover:bg-white hover:border-primary transition-all duration-200 disabled:opacity-50"
                   >

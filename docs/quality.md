@@ -4,7 +4,7 @@
 
 - ESLint (Next core-web-vitals and TypeScript config), Prettier, TypeScript strict mode.
 - Husky pre-commit runs lint-staged and pnpm typecheck; commit-msg runs commitlint.
-- The repository defines `pnpm test:auth` for focused authorization boundary regression tests with synthetic records and mocked database/framework access. There is not yet a checked-in application CI workflow; GitHub security features are separate from functional CI.
+- The repository defines `pnpm test:auth` for focused authorization boundary regression tests and `pnpm test:showcase` for project detail data selection, media filtering, and external link validation. These suites use synthetic records and mocked database/framework access. There is not yet a checked-in application CI workflow; GitHub security features are separate from functional CI.
 
 ## Every PR
 
@@ -15,6 +15,7 @@ pnpm install --frozen-lockfile
 pnpm lint
 pnpm typecheck
 pnpm test:auth
+pnpm test:showcase
 pnpm exec prettier --check .
 pnpm build
 ```

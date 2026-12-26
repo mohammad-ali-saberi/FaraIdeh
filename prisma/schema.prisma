@@ -78,6 +78,7 @@ model TeamMember {
 
 model Project {
   id            Int      @id @default(autoincrement())
+  slug          String?  @unique // nullable during rollout; new admin writes require a slug
   photos        Json     @default("[]") // array of photo URLs/paths
   viewCount     Int      @default(0) // track number of project views
   name          String
@@ -85,11 +86,31 @@ model Project {
   year          Int
   category      String
   projectLink   String? // optional since some projects might not have a live link
+  githubLink    String?
+  figmaLink     String?
+  latinName     String?
+  headline      String?
+  status        String?
+  facts         Json     @default("[]")
+  overview      Json     @default("[]")
+  outcome       String?
+  contributors  Json     @default("[]")
+  galleryMeta   Json     @default("[]")
   requesterName String? // optional name of the project requester
   technologies  Json     @default("[]") // array of technology names
   isActive      Boolean  @default(true)
   createdAt     DateTime @default(now())
   updatedAt     DateTime @updatedAt
+  slugHistory   ProjectSlug[]
+}
+
+// Reserve canonical and former slugs so old links never resolve to another project.
+model ProjectSlug {
+  slug      String  @id
+  projectId Int
+  project   Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
+
+  @@index([projectId])
 }
 
 model Order {
@@ -131,6 +152,19 @@ model Slider {
   caption   String? // optional text shown over/under the image
   linkUrl   String? // optional link when clicking the slide
   sortOrder Int      @default(0) // control display order
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([isActive, sortOrder])
+}
+
+// Dedicated storage keeps portfolio banners out of the existing About slider,
+// including while older versions of the website still use the Slider table.
+model ProjectBanner {
+  id        Int      @id @default(autoincrement())
+  photo     String
+  sortOrder Int      @default(0)
   isActive  Boolean  @default(true)
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt

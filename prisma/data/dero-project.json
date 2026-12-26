@@ -1,0 +1,70 @@
+{
+  "name": "درو",
+  "slug": "dero",
+  "description": "نمونه اولیه یک اپلیکیشن برای آشنایی با فرصت‌های مشارکت در کشاورزی، دامداری و صنایع‌دستی.",
+  "year": 0,
+  "category": "application",
+  "projectLink": null,
+  "githubLink": "https://github.com/mohammad-ali-saberi/dero",
+  "figmaLink": null,
+  "requesterName": null,
+  "latinName": "Dero",
+  "headline": "راهی برای مشارکت در تولید",
+  "status": null,
+  "technologies": ["React Native", "Expo", "JavaScript"],
+  "photos": [
+    "/images/projects/dero/dero-cover.webp",
+    "/images/projects/dero/dero-1.webp",
+    "/images/projects/dero/dero-2.webp",
+    "/images/projects/dero/dero-3.webp"
+  ],
+  "facts": [
+    {
+      "label": "نوع پروژه",
+      "value": "نمونه اولیه مسابقاتی"
+    },
+    {
+      "label": "حوزه",
+      "value": "کشاورزی و مشارکت در تولید"
+    }
+  ],
+  "overview": [
+    {
+      "title": "مسئله",
+      "text": "کشاورزی که برای برداشت محصول به کمک نیاز دارد، چطور می‌تواند طرح خود را به سرمایه‌گذار معرفی کند؟ درو با همین سؤال شکل گرفت."
+    },
+    {
+      "title": "راهکار طراحی",
+      "text": "ایده پروژه این بود که کاربر بتواند موضوع یک درخواست را بشناسد، جزئیات آن را مرور کند و راه ارتباط با تولیدکننده را بیابد."
+    }
+  ],
+  "outcome": "درو در حد یک نمونه اولیه مسابقاتی باقی مانده و در حال حاضر برنامه‌ای برای ادامه توسعه آن وجود ندارد.",
+  "contributors": ["سید محمد علی صابری", "سید محمد مهدی صابری"],
+  "galleryMeta": [
+    {
+      "src": "/images/projects/dero/dero-cover.webp",
+      "alt": "دو موکاپ موبایل از ایده درو",
+      "title": "معرفی درو",
+      "caption": "بازسازی مفهومی با تصاویر معرفی موجود در مخزن درو"
+    },
+    {
+      "src": "/images/projects/dero/dero-1.webp",
+      "alt": "موکاپ صفحه معرفی درو با تصویر کشاورز",
+      "title": "آشنایی با ایده",
+      "caption": "نمای معرفی به کاربر توضیح می‌دهد مشارکت میان چه کسانی شکل می‌گیرد."
+    },
+    {
+      "src": "/images/projects/dero/dero-2.webp",
+      "alt": "موکاپ یک درخواست باغ سیب با داده نمونه",
+      "title": "مرور فرصت‌ها",
+      "caption": "خلاصه موضوع، نوع فعالیت و محصول به شناخت سریع درخواست کمک می‌کند."
+    },
+    {
+      "src": "/images/projects/dero/dero-3.webp",
+      "alt": "موکاپ معرفی درخواست و تصویر ارتباط دو نفر",
+      "title": "شناخت تولیدکننده",
+      "caption": "نمای مفهومی جزئیات برای توضیح نیاز تولیدکننده طراحی شده است. اطلاعات نمونه هستند."
+    }
+  ],
+  "isActive": true
+}

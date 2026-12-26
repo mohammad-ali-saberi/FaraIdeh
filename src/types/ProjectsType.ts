@@ -1,3 +1,20 @@
+export type ProjectFact = { label: string; value: string };
+export type ProjectSection = { title: string; text: string };
+export type ProjectPhotoMeta = { src: string; title: string; alt: string; caption: string };
+
+export type ProjectDetails = {
+  latinName: string | null;
+  headline: string | null;
+  status: string | null;
+  githubLink: string | null;
+  figmaLink: string | null;
+  facts: ProjectFact[];
+  overview: ProjectSection[];
+  outcome: string | null;
+  contributors: string[];
+  galleryMeta: ProjectPhotoMeta[];
+};
+
 export type ProjectsType = {
   id: number;
   name: string;
@@ -7,12 +24,18 @@ export type ProjectsType = {
   year: string;
   viewCount: string;
   projectLink?: string | null;
+  detailSlug?: string;
+  localDraft?: boolean;
   photo: string;
   category: string;
 };
 
-export type AdminProject = {
+export type PublicProjectDetail = ProjectsType & ProjectDetails & { photos: string[] };
+
+export type AdminProject = ProjectDetails & {
+  schemaPending?: boolean;
   id: number;
+  slug: string;
   name: string;
   description: string;
   requesterName: string | null;
@@ -27,8 +50,9 @@ export type AdminProject = {
   updatedAt: Date;
 };
 
-export interface CreateProjectInput {
+export interface CreateProjectInput extends ProjectDetails {
   name: string;
+  slug: string;
   description: string;
   year: number;
   category: string;
@@ -36,6 +60,7 @@ export interface CreateProjectInput {
   requesterName: string | null;
   technologies: string[];
   photos: string[];
+  isActive: boolean;
 }
 
 export interface CreateProjectResponse {
@@ -44,16 +69,8 @@ export interface CreateProjectResponse {
   projectId?: number;
 }
 
-export interface UpdateProjectInput {
+export interface UpdateProjectInput extends CreateProjectInput {
   id: number;
-  name: string;
-  description: string;
-  year: number;
-  category: string;
-  projectLink: string | null;
-  requesterName: string | null;
-  technologies: string[];
-  photos: string[];
 }
 
 export interface UpdateProjectResponse {

@@ -1,79 +1,58 @@
-// Components
-import ProjectsPageWrapper from '@/views/global/projects/ProjectsPage';
+import type { Metadata } from 'next';
 import BreadcrumbSchema from '@/components/BreadcrumbSchema';
 import ItemListSchema from '@/components/ItemListSchema';
-
-// Libs
+import ProjectsPageWrapper from '@/views/global/projects/ProjectsPage';
 import { OG_DEFAULTS, SITE_URL } from '@/libs/siteConfig';
-
-// Actions
-import { getProjects } from '@/app/actions/getProjects';
-
-// Types
-import type { ProjectsType } from '@/types/ProjectsType';
-import { ProjectCategory } from '@/features/projects/categories';
-import { Metadata } from 'next';
+import { getListingProjects } from '@/views/global/projects/showcase/showcaseData';
+import { categoryLabels, type ProjectCategory } from '@/features/projects/categories';
+import { getPublicProjectBanners } from '@/features/projects/projectBannerData';
 
 interface PageProps {
   searchParams: Promise<{ category?: string }>;
 }
 
 export const metadata: Metadata = {
-  title: 'پروژه ‌ها',
-  description:
-    'گزیده‌ای از پروژه‌هایی که با تمرکز بر سرعت، تجربهٔ کاربری و محتوای هدفمند اجرا شده‌اند.اینجا می‌بینید چگونه ایده‌ها به خروجی‌های قابل‌سنجش تبدیل شده‌اند.',
+  title: 'پروژه‌ها',
+  description: 'نمونه‌کارهای فراایده در طراحی و توسعه نرم‌افزار، وب‌سایت و اپلیکیشن.',
   openGraph: {
     ...OG_DEFAULTS,
     title: 'پروژه‌های فراایده',
-    description:
-      'گزیده‌ای از پروژه‌هایی که با تمرکز بر سرعت، تجربهٔ کاربری و محتوای هدفمند اجرا شده‌اند.اینجا می‌بینید چگونه ایده‌ها به خروجی‌های قابل‌سنجش تبدیل شده‌اند.',
+    description: 'مرور نمونه‌کارها و مشاهده جزئیات پروژه‌های فراایده.',
     url: '/projects',
     images: ['/images/og-image.png'],
   },
-  alternates: {
-    canonical: '/projects',
-  },
+  alternates: { canonical: '/projects' },
 };
 
-const ProjectsPage = async ({ searchParams }: PageProps) => {
-  const params = await searchParams;
-  const selectedCategory = (params.category as ProjectCategory) || 'all';
-
-  const rows = await getProjects();
-
-  const filteredRows =
-    selectedCategory === 'all' ? rows : rows.filter((p) => p.category === selectedCategory);
-
-  const projects: ProjectsType[] = filteredRows.map((p) => ({
-    id: p.id,
-    name: p.name,
-    description: p.description,
-    requesterName: p.requesterName ?? undefined,
-    technologies: p.technologies,
-    year: p.year,
-    viewCount: p.viewCount,
-    projectLink: p.projectLink ?? undefined,
-    photo: p.photo,
-    category: p.category,
-  }));
-
+export default async function ProjectsPage({ searchParams }: PageProps) {
+  const { category } = await searchParams;
+  const selectedCategory: ProjectCategory =
+    category && Object.hasOwn(categoryLabels, category) ? (category as ProjectCategory) : 'all';
+  const [projects, banners] = await Promise.all([getListingProjects(), getPublicProjectBanners()]);
+  const live = projects.filter(
+    (project) =>
+      !project.localDraft && (selectedCategory === 'all' || project.category === selectedCategory),
+  );
   return (
     <>
       <BreadcrumbSchema
         items={[
           { name: 'خانه', url: SITE_URL },
-          { name: 'پروژه ها', url: `${SITE_URL}/projects` },
+          { name: 'پروژه‌ها', url: `${SITE_URL}/projects` },
         ]}
       />
-      {/*
-       * Projects have no detail page of their own, so each entry is name-only.
-       * Emitting the external `projectLink` here would tell search engines the
-       * list points off-site, which is not what this page is.
-       */}
-      <ItemListSchema path="/projects" items={projects.map((p) => ({ name: p.name }))} />
-      <ProjectsPageWrapper projects={projects} selectedCategory={selectedCategory} />
+      <ItemListSchema
+        path="/projects"
+        items={live.map((project) => ({
+          name: project.name,
+          url: `${SITE_URL}/projects/${project.detailSlug ?? `project-${project.id}`}`,
+        }))}
+      />
+      <ProjectsPageWrapper
+        projects={projects}
+        selectedCategory={selectedCategory}
+        banners={banners}
+      />
     </>
   );
-};
-
-export default ProjectsPage;
+}
