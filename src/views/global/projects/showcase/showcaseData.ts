@@ -1,6 +1,7 @@
 import 'server-only';
 import { getProjectDetail, getProjectDetailBySlug, getProjects } from '@/app/actions/getProjects';
 import { isProjectSlug } from '@/features/projects/projectDetails';
+import { projectSummary } from '@/features/projects/projectSummary';
 import { toShowcaseProject } from './publicProjects';
 import { findReviewProject } from './reviewData';
 import type { ProjectsType } from '@/types/ProjectsType';
@@ -10,7 +11,7 @@ export function reviewProjectCard(project: ProjectShowcaseData, id: number): Pro
   return {
     id,
     name: project.name,
-    description: project.summary,
+    description: projectSummary(project.summaryMarkdown ?? project.summary),
     requesterName: project.requesterName,
     technologies: project.technologies?.join(' | ') ?? '',
     year: project.year ?? '',
