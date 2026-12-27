@@ -3,6 +3,7 @@ import { notFound, redirect } from 'next/navigation';
 import ProjectShowcase from '@/views/global/projects/showcase/ProjectShowcase';
 import { getShowcaseProject } from '@/views/global/projects/showcase/showcaseData';
 import { categoryLabels } from '@/features/projects/categories';
+import { projectSummary } from '@/features/projects/projectSummary';
 import { getPublicSocialMedia } from '@/app/actions/getPublicSocialMedia';
 import { SocialMediaProvider } from '@/context/SocialMediaContext';
 
@@ -19,7 +20,7 @@ export async function generateMetadata({ params, searchParams }: Props): Promise
   if (!project) return { robots: { index: false, follow: false } };
   return {
     title: project.name,
-    description: project.summary,
+    description: projectSummary(project.summaryMarkdown ?? project.summary),
     ...(project.localDraft
       ? { robots: { index: false, follow: false } }
       : { alternates: { canonical: `/projects/${project.slug}` } }),

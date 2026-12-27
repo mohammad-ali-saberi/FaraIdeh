@@ -8,6 +8,7 @@ import {
   readStringArray,
 } from '@/features/projects/projectDetails';
 import { withProjectSchemaFallback } from '@/features/projects/projectSchemaCompatibility';
+import { projectSummary } from '@/features/projects/projectSummary';
 import type { Prisma } from '@prisma/client';
 import { unstable_cache, unstable_noStore as noStore } from 'next/cache';
 import 'server-only';
@@ -49,7 +50,7 @@ function mapListing(p: ListingRow): ProjectsType {
     id: p.id,
     detailSlug: p.slug ?? legacyProjectSlug(p.id),
     name: p.name,
-    description: p.description,
+    description: projectSummary(p.description),
     requesterName: p.requesterName,
     technologies: readStringArray(p.technologies).join(' | '),
     year: String(p.year),
@@ -75,7 +76,7 @@ async function fetchProjects(category?: string, legacy = false): Promise<Project
 
 const cachedProjects = unstable_cache(
   (category?: string) => fetchProjects(category),
-  ['projects-v2'],
+  ['projects-v3'],
   cacheOptions,
 );
 

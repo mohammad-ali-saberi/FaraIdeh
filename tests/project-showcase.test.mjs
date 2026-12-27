@@ -13,6 +13,7 @@ let detailQuery;
 let record = null;
 const prisma = {
   project: {
+    findMany: async () => (record ? [record] : []),
     findFirst: async (query) => {
       detailQuery = query;
       const matches =
@@ -60,7 +61,8 @@ function load(filename) {
 
 const { classifyProjectLink } = load('src/features/projects/projectLinks.ts');
 const { toShowcaseProject } = load('src/views/global/projects/showcase/publicProjects.ts');
-const { getProjectDetail } = load('src/app/actions/getProjects.ts');
+const { getProjectDetail, getProjects } = load('src/app/actions/getProjects.ts');
+const { projectSummary } = load('src/features/projects/projectSummary.ts');
 const project = {
   id: 12,
   name: 'Demo',
@@ -71,6 +73,26 @@ const project = {
   photo: '/images/cover.webp',
   category: 'website',
 };
+
+test('public cards use plain text while project details retain the original Markdown', async () => {
+  const description =
+    '**وضعیت فعلی پروژه:** نمونهٔ اولیه\n\n- [درو](https://example.com) و *نارنج*';
+  record = { ...project, description, isActive: true, technologies: [], photos: [] };
+  const [card] = await getProjects();
+  assert.equal(card.description, 'وضعیت فعلی پروژه: نمونهٔ اولیه درو و نارنج');
+  assert.equal((await getProjectDetail(project.id)).description, description);
+});
+
+test('summaries preserve punctuation and literal symbols and shorten only visible text', () => {
+  assert.equal(projectSummary('**درو**، `a_b` و 2 * 3'), 'درو، a_b و 2 * 3');
+  assert.equal(projectSummary('[طرح](https://example.com)\n\n![کاور](image.png)'), 'طرح کاور');
+  assert.equal(projectSummary('## معرفی\n\n~~طرح~~ <b>جدید</b>'), 'معرفی طرح جدید');
+  assert.equal(projectSummary('[درو](https://example.com/' + 'a'.repeat(400) + ')'), 'درو');
+  assert.equal(
+    projectSummary('**' + 'درو '.repeat(100).trimEnd() + '**'),
+    'درو '.repeat(80).trimEnd() + '…',
+  );
+});
 
 test('classifies valid project, GitHub and Figma links, rejecting unsafe URLs', () => {
   assert.equal(classifyProjectLink('example.com').kind, 'website');
