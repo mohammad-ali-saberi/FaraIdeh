@@ -15,7 +15,8 @@ import styles from './ProjectBannerSlider.module.css';
 export default function ProjectBannerSlider({ banners }: { banners: ProjectBanner[] }) {
   const [swiper, setSwiper] = useState<SwiperInstance | null>(null);
   const [reducedMotion, setReducedMotion] = useState(true);
-  const [paused, setPaused] = useState(false);
+  const [mouseOver, setMouseOver] = useState(false);
+  const [keyboardFocus, setKeyboardFocus] = useState(false);
   const multiple = banners.length > 1;
 
   useEffect(() => {
@@ -28,9 +29,9 @@ export default function ProjectBannerSlider({ banners }: { banners: ProjectBanne
 
   useEffect(() => {
     if (!swiper || swiper.destroyed) return;
-    if (multiple && !paused && !reducedMotion) swiper.autoplay.start();
+    if (multiple && !mouseOver && !keyboardFocus && !reducedMotion) swiper.autoplay.start();
     else swiper.autoplay.stop();
-  }, [swiper, multiple, paused, reducedMotion]);
+  }, [swiper, multiple, mouseOver, keyboardFocus, reducedMotion]);
 
   if (!banners.length) return null;
 
@@ -40,12 +41,18 @@ export default function ProjectBannerSlider({ banners }: { banners: ProjectBanne
         aria-label="بنرهای نمونه‌کارها"
         dir="rtl"
         className={styles.slider}
+        onPointerEnter={(event) => {
+          if (event.pointerType === 'mouse') setMouseOver(true);
+        }}
+        onPointerLeave={(event) => {
+          if (event.pointerType === 'mouse') setMouseOver(false);
+        }}
         onFocusCapture={(event) => {
-          if (
-            event.target.matches(':focus-visible') &&
-            !event.currentTarget.contains(event.relatedTarget)
-          ) {
-            setPaused(true);
+          if (event.target.matches(':focus-visible')) setKeyboardFocus(true);
+        }}
+        onBlurCapture={(event) => {
+          if (!event.currentTarget.contains(event.relatedTarget)) {
+            setKeyboardFocus(false);
           }
         }}
       >
@@ -55,9 +62,7 @@ export default function ProjectBannerSlider({ banners }: { banners: ProjectBanne
           slidesPerView={1}
           rewind={multiple}
           speed={reducedMotion ? 0 : 300}
-          autoplay={
-            multiple ? { delay: 1500, disableOnInteraction: false, pauseOnMouseEnter: true } : false
-          }
+          autoplay={multiple ? { delay: 1500, disableOnInteraction: false } : false}
           pagination={multiple ? { clickable: true, el: `.${styles.pagination}` } : false}
           keyboard={{ enabled: multiple, onlyInViewport: true }}
           a11y={{
@@ -91,28 +96,6 @@ export default function ProjectBannerSlider({ banners }: { banners: ProjectBanne
           {multiple && (
             <div slot="container-end" className={styles.controls}>
               <div className={styles.pagination} />
-              {!reducedMotion && (
-                <button
-                  type="button"
-                  className={styles.pause}
-                  aria-label={paused ? 'پخش خودکار اسلایدر' : 'توقف پخش خودکار اسلایدر'}
-                  onClick={() => setPaused((previous) => !previous)}
-                >
-                  <svg
-                    aria-hidden="true"
-                    viewBox="0 0 24 24"
-                    width="14"
-                    height="14"
-                    fill="currentColor"
-                  >
-                    {paused ? (
-                      <path d="M8 5v14l12-7-12-7Z" />
-                    ) : (
-                      <path d="M7 5h4v14H7zM14 5h4v14h-4z" />
-                    )}
-                  </svg>
-                </button>
-              )}
             </div>
           )}
         </Swiper>
