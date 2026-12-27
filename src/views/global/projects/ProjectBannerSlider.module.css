@@ -31,7 +31,7 @@
   transform: none;
   padding: 0 6px;
   border-radius: 999px;
-  background: rgb(0 0 0 / 55%);
+  background: rgb(0 0 0 / 38%);
   backdrop-filter: blur(8px);
 }
 
@@ -52,9 +52,9 @@
   box-sizing: border-box;
   width: 8px;
   height: 8px;
-  border: 2px solid white;
+  border: 2px solid var(--color-text-primary);
   border-radius: 999px;
-  opacity: 0.8;
+  opacity: 0.65;
   transition:
     width 180ms ease,
     opacity 180ms ease;
@@ -66,7 +66,7 @@
 
 .pagination :global(.swiper-pagination-bullet-active)::after {
   width: 22px;
-  background: white;
+  background: var(--color-text-primary);
   opacity: 1;
 }
 
@@ -95,7 +95,7 @@
   pointer-events: none;
 }
 
-.slider:hover .pause,
+.controls:hover .pause,
 .controls:focus-within .pause {
   opacity: 1;
   pointer-events: auto;
