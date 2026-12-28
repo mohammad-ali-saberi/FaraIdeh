@@ -1,8 +1,11 @@
 'use server';
 
 import { prisma } from '@/libs/prisma';
-import { hashPassword, requireAdmin } from '@/libs/auth';
+import { hashPassword, removeAuthCookie, requireAdmin } from '@/libs/auth';
+import { confirmAdminChange, reauthenticationError } from '@/libs/adminReauthentication';
 import { updateUserSchema, UpdateUserInput } from '@/features/users/userSchema';
+import type { AdminReauthenticationData } from '@/types/UsersType';
+import { redirect } from 'next/navigation';
 
 interface UpdateUserResponse {
   success: boolean;
@@ -12,8 +15,10 @@ interface UpdateUserResponse {
 export async function updateUser(
   id: number,
   rawData: UpdateUserInput,
+  proof?: AdminReauthenticationData,
 ): Promise<UpdateUserResponse> {
-  await requireAdmin();
+  const actor = await requireAdmin();
+  let requiresLogin = false;
   try {
     const existingTarget = await prisma.user.findUnique({ where: { id } });
 
@@ -51,8 +56,17 @@ export async function updateUser(
       };
     }
 
-    await prisma.user.update({
-      where: { id },
+    const sensitive =
+      Boolean(data.password) ||
+      data.role !== existingTarget.role ||
+      data.isActive !== existingTarget.isActive;
+    const update = {
+      where: {
+        id,
+        isProtected: false,
+        role: existingTarget.role,
+        isActive: existingTarget.isActive,
+      },
       data: {
         photo: data.photo || null,
         fullName: data.fullName,
@@ -60,13 +74,34 @@ export async function updateUser(
         email: data.email || null,
         role: data.role,
         isActive: data.isActive,
-        ...(data.password ? { password: await hashPassword(data.password) } : {}),
       },
-    });
+    };
+    if (sensitive) {
+      const confirmed = await confirmAdminChange(actor, proof, async (transaction) => {
+        const { count } = await transaction.user.updateMany({
+          ...update,
+          data: {
+            ...update.data,
+            password: data.password ? await hashPassword(data.password) : undefined,
+          },
+        });
+        return count === 1;
+      });
+      if (!confirmed) return { success: false, message: reauthenticationError };
+    } else if ((await prisma.user.updateMany(update)).count !== 1) {
+      return { success: false, message: 'اطلاعات کاربر تغییر کرده است. صفحه را دوباره باز کنید.' };
+    }
 
-    return { success: true, message: 'اطلاعات کاربر با موفقیت به‌روزرسانی شد' };
+    requiresLogin =
+      actor.id === id && (Boolean(data.password) || data.role !== 'admin' || !data.isActive);
   } catch (error) {
     console.error('Update user error:', error);
     return { success: false, message: 'خطای سرور رخ داده است' };
   }
+
+  if (requiresLogin) {
+    await removeAuthCookie();
+    redirect('/login');
+  }
+  return { success: true, message: 'اطلاعات کاربر با موفقیت به‌روزرسانی شد' };
 }

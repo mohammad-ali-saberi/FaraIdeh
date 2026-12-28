@@ -11,6 +11,7 @@ import Input from '@/components/Input';
 import Switch from '@/components/Switch';
 import Toast from '@/components/Toast';
 import PasswordToggle from '@/components/PasswordToggle';
+import AdminReauthenticationFields from '@/components/dashboard/AdminReauthenticationFields';
 
 // Features
 import { USER_ROLES, roleLabels, UserRole } from '@/features/users/roles';
@@ -21,6 +22,7 @@ import { createUser } from '@/app/actions/createUser';
 const AddUserForm = () => {
   const router = useRouter();
   const [isActive, setIsActive] = useState(true);
+  const [role, setRole] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [toast, setToast] = useState<{
     show: boolean;
@@ -135,8 +137,9 @@ const AddUserForm = () => {
                 className="peer text-text-description font-iranYekan outline-none bg-transparent w-full p-3 pt-5 cursor-pointer appearance-none"
                 name="role"
                 id="role"
+                value={role}
+                onChange={(event) => setRole(event.target.value)}
                 required
-                defaultValue=""
               >
                 <option value="" disabled className="text-gray-400">
                   انتخاب کنید
@@ -176,6 +179,7 @@ const AddUserForm = () => {
 
           {/* IsActive */}
           <Switch checked={isActive} onChange={setIsActive} label="وضعیت فعال بودن کاربر" />
+          {role === 'admin' && <AdminReauthenticationFields />}
 
           {/* Submit Button */}
           <div className="col-span-2 flex justify-center gap-4">

@@ -2,6 +2,7 @@
 
 import { prisma } from '@/libs/prisma';
 import { requireAdmin } from '@/libs/auth';
+import { setAdminAuditActor } from '@/libs/adminSecurityAudit';
 
 interface DeleteUserResponse {
   success: boolean;
@@ -9,7 +10,7 @@ interface DeleteUserResponse {
 }
 
 export async function deleteUser(id: number): Promise<DeleteUserResponse> {
-  await requireAdmin();
+  const actor = await requireAdmin();
   try {
     const user = await prisma.user.findUnique({ where: { id } });
 
@@ -21,7 +22,10 @@ export async function deleteUser(id: number): Promise<DeleteUserResponse> {
       return { success: false, message: 'این کاربر قابل حذف نیست' };
     }
 
-    await prisma.user.delete({ where: { id } });
+    await prisma.$transaction(async (transaction) => {
+      await setAdminAuditActor(transaction, actor.id);
+      await transaction.user.delete({ where: { id, isProtected: false } });
+    });
 
     return { success: true, message: 'کاربر با موفقیت حذف شد' };
   } catch (error) {

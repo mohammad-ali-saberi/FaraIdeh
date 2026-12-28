@@ -4,7 +4,9 @@
 
 - ESLint (Next core-web-vitals and TypeScript config), Prettier, TypeScript strict mode.
 - Husky pre-commit runs lint-staged and pnpm typecheck; commit-msg runs commitlint.
-- The repository defines `pnpm test:auth` for focused authorization boundary regression tests and `pnpm test:showcase` for project detail data selection, media filtering, and external link validation. These suites use synthetic records and mocked database/framework access. There is not yet a checked-in application CI workflow; GitHub security features are separate from functional CI.
+- The repository defines `pnpm test:auth` for admin security and `pnpm test:showcase` for project detail data selection, media filtering, and external link validation. The default tests use synthetic records and mocked framework or database access. Set `LOGIN_RATE_LIMIT_TEST_DATABASE_URL` to an explicitly disposable PostgreSQL database to include the concurrency tests for login throttling. The test creates and drops a uniquely named schema.
+- Set `ADMIN_SESSION_TEST_DATABASE_URL` to a disposable PostgreSQL database when running `pnpm test:auth` to verify session expiry and revocation, MFA and recovery, reauthentication, and audit events across two Prisma clients. The test creates and drops its own uniquely named schema.
+- The [Admin security workflow](../.github/workflows/admin-security.yml) runs on pull requests and on pushes to `main` and `develop`. It applies migrations, checks types, and runs `pnpm test:auth` with both database suites enabled against its own PostgreSQL service.
 
 ## Every PR
 
