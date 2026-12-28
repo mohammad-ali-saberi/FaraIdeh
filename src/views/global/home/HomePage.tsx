@@ -1,6 +1,7 @@
 // Components
 import Footer from '@/components/Footer';
 import Contact from './Contact';
+import FaraPetSection from './FaraPetSection';
 import HeroSection from './HeroSection';
 import Information from './Information';
 import OurStory from './OurStory';
@@ -15,6 +16,7 @@ const LandingPageWrapper = ({ projects }: { projects: ProjectsType[] }) => {
     <>
       <HeroSection />
       <Information />
+      <FaraPetSection />
       <OurStory />
       <Services />
       <Projects projects={projects} />
