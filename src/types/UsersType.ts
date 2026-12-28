@@ -24,3 +24,8 @@ export interface UpdateProfileResult {
   success: boolean;
   message: string;
 }
+
+export interface AdminReauthenticationData {
+  currentPassword: FormDataEntryValue | null;
+  authenticatorCode: FormDataEntryValue | null;
+}

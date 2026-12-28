@@ -1,5 +1,6 @@
 import { PrismaClient } from '@prisma/client';
 import bcrypt from 'bcryptjs';
+import { checkNewPassword } from '../src/features/users/passwordPolicy.cjs';
 
 const prisma = new PrismaClient();
 
@@ -11,6 +12,8 @@ async function main() {
     throw new Error('SEED_ADMIN_USERNAME و SEED_ADMIN_PASSWORD رو توی فایل .env تنظیم کنید');
   }
 
+  const passwordError = checkNewPassword(plainPassword);
+  if (passwordError) throw new Error(passwordError);
   const hashedPassword = await bcrypt.hash(plainPassword, 10);
 
   const admin = await prisma.user.upsert({

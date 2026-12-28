@@ -2,7 +2,7 @@
 
 ## Baseline and prerequisites
 
-The checked-in stack is Next.js 15.5.9, React 19.1, TypeScript 5.9, Tailwind CSS 4.1, Prisma ORM 6.16 and PostgreSQL. See [package.json](../package.json) and the lockfile for exact installed versions. Use pnpm only; commit its lockfile alongside dependency changes. Use a compatible supported Node LTS (recommended Node 22; verify the version against CI/hosting when introduced). A Node/pnpm version pin is proposed, not currently defined. A disposable PostgreSQL instance and Git are required. Never connect local development to production.
+The checked-in stack is Next.js 15.5.31, React 19.1, TypeScript 5.9, Tailwind CSS 4.1, Prisma ORM 6.16 and PostgreSQL. See [package.json](../package.json) and the lockfile for exact installed versions. Use pnpm only; commit its lockfile alongside dependency changes. Use a compatible supported Node LTS (recommended Node 22; verify the version against CI/hosting when introduced). A Node/pnpm version pin is proposed, not currently defined. A disposable PostgreSQL instance and Git are required. Never connect local development to production.
 
 ## Setup
 

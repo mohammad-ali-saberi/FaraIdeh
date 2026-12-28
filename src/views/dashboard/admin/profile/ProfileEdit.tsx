@@ -7,6 +7,7 @@ import { useState } from 'react';
 import Input from '@/components/Input';
 import Toast from '@/components/Toast';
 import PasswordToggle from '@/components/PasswordToggle';
+import AdminReauthenticationFields from '@/components/dashboard/AdminReauthenticationFields';
 
 // Actions
 import { updateProfile } from '@/app/actions/updateProfile';
@@ -40,12 +41,16 @@ const ProfileEdit = ({ user }: { user: UserType | null }) => {
 
   const handleEdit = () => setIsEditing(true);
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     if (!isEditing) return;
 
     setIsLoading(true);
-    const result = await updateProfile(formData);
+    const fields = new FormData(e.currentTarget);
+    const result = await updateProfile(formData, {
+      currentPassword: fields.get('currentPassword'),
+      authenticatorCode: fields.get('authenticatorCode'),
+    });
     setIsLoading(false);
 
     setToast({ show: true, message: result.message, type: result.success ? 'success' : 'error' });
@@ -100,7 +105,7 @@ const ProfileEdit = ({ user }: { user: UserType | null }) => {
           {/* UserName */}
           <Input
             type="text"
-            name="userName"
+            name="username"
             id="userName"
             placeholder=" "
             required={true}
@@ -167,6 +172,8 @@ const ProfileEdit = ({ user }: { user: UserType | null }) => {
             disabled
             value={lastLoginFormatted}
           />
+
+          {isEditing && formData.password !== '' && <AdminReauthenticationFields />}
 
           <div className="col-span-2 flex justify-center gap-4">
             <button

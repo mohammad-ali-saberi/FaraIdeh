@@ -11,6 +11,7 @@ const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const requirePackage = createRequire(import.meta.url);
 const testSecret = 'local-admin-access-unit-test-secret-not-for-deployment';
 const secret = new TextEncoder().encode(testSecret);
+const adminSessionId = '99999999-8888-4777-8666-555555555555';
 const now = new Date('2025-01-01T00:00:00Z');
 const admin = {
   id: 11,
@@ -43,6 +44,22 @@ const prisma = new Proxy(
   {},
   {
     get(_unused, model) {
+      if (model === '$transaction') return async (run) => run(prisma);
+      if (model === '$queryRaw') {
+        return async (sql, sessionId, userId) => {
+          if (sql[0].startsWith('SELECT set_config')) return [];
+          authReads++;
+          if (dbUnavailable) throw new Error('Test database unavailable');
+          if (
+            sessionId !== adminSessionId ||
+            currentUser?.id !== userId ||
+            !currentUser.isActive ||
+            currentUser.role !== 'admin'
+          )
+            return [];
+          return [projectFields(currentUser, { id: true, username: true, role: true })];
+        };
+      }
       return new Proxy(
         {},
         {
@@ -120,6 +137,7 @@ function load(relativePath) {
     else return requirePackage(specifier);
     if (file === resolve(root, 'src/libs/prisma')) return { prisma };
     if (file === resolve(root, 'src/libs/jwtSecret')) return { JWT_SECRET: secret };
+    if (/\.[cm]js$/.test(file)) return requirePackage(file);
     return load(file.endsWith('.ts') ? file : file + '.ts');
   }
   // The test executes only version-controlled source modules.
@@ -173,6 +191,7 @@ const normalToken = await auth.createToken({
   id: admin.id,
   username: admin.username,
   role: 'admin',
+  sessionId: adminSessionId,
 });
 const writerToken = await auth.createToken({
   id: admin.id,
@@ -185,6 +204,7 @@ const expiredToken = await new jose.SignJWT({
   role: 'admin',
 })
   .setProtectedHeader({ alg: 'HS256' })
+  .setJti(adminSessionId)
   .setExpirationTime(1)
   .sign(secret);
 const invalidClaims = await new jose.SignJWT({ id: '11', username: admin.username, role: 'admin' })
@@ -274,10 +294,23 @@ test('verification requires expiry and accepts only valid signed claims', async 
     .setProtectedHeader({ alg: 'HS256' })
     .setExpirationTime('1h')
     .sign(secret);
+  const legacyAdmin = await new jose.SignJWT(claims)
+    .setProtectedHeader({ alg: 'HS256' })
+    .setExpirationTime('1h')
+    .sign(secret);
+  const invalidSessionId = await new jose.SignJWT(claims)
+    .setProtectedHeader({ alg: 'HS256' })
+    .setExpirationTime('1h')
+    .setJti('invalid-session-id')
+    .sign(secret);
   assert.equal(await auth.verifyToken(noExpiry), null);
   assert.equal(await auth.verifyToken(wrongSignature), null);
   assert.equal(await auth.verifyToken(unknownRole), null);
-  assert.deepEqual(await auth.verifyToken(normalToken), claims);
+  assert.equal(await auth.verifyToken(legacyAdmin), null);
+  assert.equal(await auth.verifyToken(invalidSessionId), null);
+  assert.deepEqual(await auth.verifyToken(normalToken), { ...claims, sessionId: adminSessionId });
+  const issued = jose.decodeJwt(normalToken);
+  assert.equal(issued.exp - issued.iat, 8 * 60 * 60);
 });
 
 const bannerActions = load('src/app/actions/projectBannerActions.ts');

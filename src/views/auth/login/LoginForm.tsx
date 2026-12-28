@@ -1,7 +1,7 @@
 'use client';
 
 // React Imports
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 // Next Imports
 import Image from 'next/image';
@@ -20,9 +20,16 @@ const LoginForm = () => {
   const [showPassword, setShowPassword] = useState(false);
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
+  const [step, setStep] = useState<'password' | 'authenticator' | 'recovery'>('password');
+  const [code, setCode] = useState('');
+  const codeInput = useRef<HTMLInputElement>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
+
+  useEffect(() => {
+    if (!loading && step !== 'password') codeInput.current?.focus();
+  }, [step, loading]);
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -31,13 +38,18 @@ const LoginForm = () => {
     setSuccess('');
 
     try {
-      const result = await loginUser(username, password);
+      const result = await loginUser(username, password, step === 'password' ? undefined : code);
+      if (result.error === 'MFA_REQUIRED') {
+        setStep('authenticator');
+        return;
+      }
 
       if (result.success) {
         setSuccess(result.message);
         setUsername('');
         setPassword('');
       } else {
+        setCode('');
         setError(result.message);
       }
     } catch {
@@ -46,6 +58,13 @@ const LoginForm = () => {
       setLoading(false);
     }
   };
+
+  function switchStep(nextStep: typeof step) {
+    setCode('');
+    setError('');
+    if (nextStep === 'password') setPassword('');
+    setStep(nextStep);
+  }
 
   return (
     <div className="relative z-10 flex min-h-dvh w-full flex-col items-center justify-center gap-10 px-5 pt-40 pb-12 sm:px-8 sm:pt-44 lg:flex-row lg:gap-16 lg:px-12 lg:pt-12 xl:gap-[4%] 2xl:gap-[5%]">
@@ -62,14 +81,22 @@ const LoginForm = () => {
 
       {/* Login Form */}
       <div className="rtl w-full max-w-md xl:w-[30%] xl:min-w-[22rem] xl:max-w-[35rem]">
-        <h2 className="font-iranYekan mb-3 text-3xl font-semibold sm:mb-5 sm:text-4xl">ورود</h2>
+        <h2 className="font-iranYekan mb-3 text-3xl font-semibold sm:mb-5 sm:text-4xl">
+          {step === 'password' ? 'ورود' : 'تأیید دومرحله‌ای'}
+        </h2>
         <p className="font-iranYekan text-sm text-[#B9B8B8] sm:text-base">
-          لطفا برای ورود به پنل مدیریت نام کاربری و رمز عبور خود را وارد کنید.
+          {step === 'password' && 'برای ورود نام کاربری و رمز عبور خود را وارد کنید.'}
+          {step === 'authenticator' && 'کد شش‌رقمی برنامهٔ احراز هویت را وارد کنید.'}
+          {step === 'recovery' &&
+            'یکی از کدهای بازیابی ذخیره‌شده را وارد کنید. هر کد یک بار قابل استفاده است.'}
         </p>
 
         {/* Error Message */}
         {error && (
-          <div className="font-iranYekan mt-5 rounded-md border border-red-300 bg-red-50 px-4 py-3 text-sm text-red-700 sm:text-base">
+          <div
+            role="alert"
+            className="font-iranYekan mt-5 rounded-md border border-red-300 bg-red-50 px-4 py-3 text-sm text-red-700 sm:text-base"
+          >
             {error}
           </div>
         )}
@@ -83,58 +110,100 @@ const LoginForm = () => {
 
         {/* Form */}
         <form onSubmit={handleSubmit} className="mt-6 sm:mt-8">
-          {/* UserName */}
-          <div>
-            <label
-              htmlFor="username"
-              className="font-iranYekan mb-3 block text-lg font-semibold text-[#263A43] sm:mb-5 sm:text-xl"
-            >
-              نام کاربری
-            </label>
-            <input
-              type="text"
-              id="username"
-              value={username}
-              onChange={(e) => setUsername(e.target.value)}
-              className={inputClassName}
-              placeholder="نام کاربری خود را وارد کنید..."
-              disabled={loading}
-              required
-            />
-          </div>
+          {step === 'password' ? (
+            <>
+              {/* UserName */}
+              <div>
+                <label
+                  htmlFor="username"
+                  className="font-iranYekan mb-3 block text-lg font-semibold text-[#263A43] sm:mb-5 sm:text-xl"
+                >
+                  نام کاربری
+                </label>
+                <input
+                  type="text"
+                  id="username"
+                  autoComplete="username"
+                  value={username}
+                  onChange={(e) => setUsername(e.target.value)}
+                  className={inputClassName}
+                  placeholder="نام کاربری خود را وارد کنید..."
+                  disabled={loading}
+                  required
+                />
+              </div>
 
-          {/* Password */}
-          <div className="mt-4 sm:mt-5">
-            <label
-              htmlFor="password"
-              className="font-iranYekan mb-3 block text-lg font-semibold text-[#263A43] sm:mb-5 sm:text-xl"
-            >
-              رمز عبور
-            </label>
-            <div className="relative">
+              {/* Password */}
+              <div className="mt-4 sm:mt-5">
+                <label
+                  htmlFor="password"
+                  className="font-iranYekan mb-3 block text-lg font-semibold text-[#263A43] sm:mb-5 sm:text-xl"
+                >
+                  رمز عبور
+                </label>
+                <div className="relative">
+                  <input
+                    type={showPassword ? 'text' : 'password'}
+                    id="password"
+                    autoComplete="current-password"
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    className={`${inputClassName} pl-12 sm:pl-14`}
+                    placeholder="رمز عبور خود را وارد کنید..."
+                    disabled={loading}
+                    required
+                  />
+
+                  <button
+                    type="button"
+                    onClick={() => setShowPassword((prev) => !prev)}
+                    disabled={loading}
+                    aria-label={showPassword ? 'پنهان کردن رمز عبور' : 'نمایش رمز عبور'}
+                    aria-pressed={showPassword}
+                    className="absolute top-1/2 left-4 -translate-y-1/2 cursor-pointer text-[#8E8E8E] transition-opacity hover:opacity-70 disabled:cursor-not-allowed disabled:opacity-50"
+                  >
+                    {showPassword ? <EyeSlashIcon size="25" /> : <EyeIcon size="25" />}
+                  </button>
+                </div>
+              </div>
+            </>
+          ) : (
+            <div>
+              <label
+                htmlFor="verification-code"
+                className="font-iranYekan mb-3 block text-base font-semibold text-[#263A43]"
+              >
+                {step === 'recovery' ? 'کد بازیابی' : 'کد برنامهٔ احراز هویت'}
+              </label>
               <input
-                type={showPassword ? 'text' : 'password'}
-                id="password"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                className={`${inputClassName} pl-12 sm:pl-14`}
-                placeholder="رمز عبور خود را وارد کنید..."
+                id="verification-code"
+                ref={codeInput}
+                className={inputClassName}
+                type={step === 'recovery' ? 'password' : 'text'}
+                dir="ltr"
+                autoComplete={step === 'recovery' ? 'off' : 'one-time-code'}
+                inputMode={step === 'recovery' ? 'text' : 'numeric'}
+                maxLength={step === 'recovery' ? 35 : 6}
+                pattern={step === 'authenticator' ? '[0-9]{6}' : undefined}
+                value={code}
+                onChange={(event) => setCode(event.target.value)}
                 disabled={loading}
                 required
               />
-
-              <button
-                type="button"
-                onClick={() => setShowPassword((prev) => !prev)}
-                disabled={loading}
-                aria-label={showPassword ? 'پنهان کردن رمز عبور' : 'نمایش رمز عبور'}
-                aria-pressed={showPassword}
-                className="absolute top-1/2 left-4 -translate-y-1/2 cursor-pointer text-[#8E8E8E] transition-opacity hover:opacity-70 disabled:cursor-not-allowed disabled:opacity-50"
-              >
-                {showPassword ? <EyeSlashIcon size="25" /> : <EyeIcon size="25" />}
-              </button>
+              <div className="font-iranYekan mt-4 flex flex-wrap gap-4 text-sm text-primary">
+                <button
+                  type="button"
+                  disabled={loading}
+                  onClick={() => switchStep(step === 'recovery' ? 'authenticator' : 'recovery')}
+                >
+                  {step === 'recovery' ? 'استفاده از برنامهٔ احراز هویت' : 'ورود با کد بازیابی'}
+                </button>
+                <button type="button" disabled={loading} onClick={() => switchStep('password')}>
+                  بازگشت به ورود
+                </button>
+              </div>
             </div>
-          </div>
+          )}
 
           {/* Submit Button */}
           <button
@@ -142,7 +211,7 @@ const LoginForm = () => {
             disabled={loading}
             className="bg-primary font-iranYekan mt-8 w-full cursor-pointer rounded-md border border-transparent py-3.5 text-center text-lg font-semibold text-white transition-all hover:border-primary hover:bg-white hover:text-primary disabled:cursor-not-allowed disabled:opacity-50 sm:mt-12 sm:py-4 sm:text-xl"
           >
-            {loading ? 'درحال ورود...' : 'ورود'}
+            {loading ? 'در حال بررسی…' : step === 'password' ? 'ورود' : 'تأیید و ورود'}
           </button>
         </form>
       </div>

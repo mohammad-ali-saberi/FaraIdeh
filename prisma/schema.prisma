@@ -8,20 +8,85 @@ datasource db {
 }
 
 model User {
-  id           Int      @id @default(autoincrement())
-  username     String   @unique
-  email        String?  @unique
-  password     String
-  fullName     String
-  photo        String?
-  role         String   @default("admin")
-  isActive     Boolean  @default(true)
-  isProtected  Boolean  @default(false)
-  lastLogin    DateTime?
-  createdAt    DateTime @default(now())
-  updatedAt    DateTime @updatedAt
+  id            Int            @id @default(autoincrement())
+  username      String         @unique
+  email         String?        @unique
+  password      String
+  fullName      String
+  photo         String?
+  role          String         @default("admin")
+  isActive      Boolean        @default(true)
+  isProtected   Boolean        @default(false)
+  lastLogin     DateTime?
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
+  adminSessions AdminSession[]
+  adminMfa      AdminMfa?
 
   @@index([username])
+}
+
+model AdminSession {
+  id         String   @id @db.Uuid
+  userId     Int
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt  DateTime @default(now()) @db.Timestamptz(3)
+  lastSeenAt DateTime @default(now()) @db.Timestamptz(3)
+  mfaVerifiedAt DateTime? @db.Timestamptz(3)
+
+  @@index([userId])
+  @@index([createdAt])
+}
+
+model AdminMfa {
+  userId              Int      @id
+  user                User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  encryptedSecret     String
+  lastTotpCounter     Int?
+  recoveryCodeDigests String[]
+}
+
+model LoginRateLimit {
+  key            String   @id
+  attempts       Int
+  clearedThrough Int      @default(0)
+  expiresAt      DateTime @db.Timestamptz(3)
+
+  @@index([expiresAt])
+}
+
+enum AdminSecurityEventKind {
+  LOGIN_SUCCEEDED
+  LOGIN_FAILED
+  ACCESS_THROTTLED
+  REAUTHENTICATION_FAILED
+  PASSWORD_CHANGED
+  ROLE_CHANGED
+  ACCOUNT_ENABLED
+  ACCOUNT_DISABLED
+  ADMIN_CREATED
+  ACCOUNT_DELETED
+  SESSION_REVOKED
+  MFA_ENROLLED
+  MFA_RESET
+  RECOVERY_CODE_USED
+}
+
+model AdminSecurityEvent {
+  id               BigInt                 @id @default(autoincrement())
+  createdAt        DateTime               @default(now()) @db.Timestamptz(3)
+  kind             AdminSecurityEventKind
+  actorId          Int?
+  targetUserId     Int?
+  reason           String?
+  sourceKey        String?
+  previousRole     String?
+  newRole          String?
+  revokedSessions  Int?
+  deduplicationKey String?                @unique
+
+  @@index([createdAt])
+  @@index([targetUserId, createdAt])
 }
 
 model Blogs {

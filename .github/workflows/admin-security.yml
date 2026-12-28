@@ -1,0 +1,54 @@
+name: Admin security
+
+on:
+  pull_request:
+  push:
+    branches: [main, develop]
+
+permissions:
+  contents: read
+
+jobs:
+  admin-security:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: security_ci
+          POSTGRES_PASSWORD: local-ci-only
+          POSTGRES_DB: security_ci
+        ports:
+          - 55432:5432
+        options: >-
+          --health-cmd "pg_isready -U security_ci -d security_ci"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      DATABASE_URL: postgresql://security_ci:local-ci-only@127.0.0.1:55432/security_ci
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - name: Install Node.js
+        uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: '24'
+      - name: Install pnpm
+        run: npm install --global pnpm@11.17.0
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+      - name: Apply migrations to the test database
+        run: pnpm exec prisma migrate deploy
+      - name: Generate Next.js types
+        run: pnpm exec next typegen
+      - name: Check types
+        run: pnpm typecheck
+      - name: Run security tests
+        env:
+          LOGIN_RATE_LIMIT_TEST_DATABASE_URL: ${{ env.DATABASE_URL }}
+          ADMIN_SESSION_TEST_DATABASE_URL: ${{ env.DATABASE_URL }}
+        run: pnpm test:auth

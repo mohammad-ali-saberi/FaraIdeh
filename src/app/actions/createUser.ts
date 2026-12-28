@@ -2,7 +2,10 @@
 
 import { prisma } from '@/libs/prisma';
 import { hashPassword, requireAdmin } from '@/libs/auth';
+import { confirmAdminChange, reauthenticationError } from '@/libs/adminReauthentication';
+import { recordAdminEvent } from '@/libs/adminSecurityAudit';
 import { createUserSchema } from '@/features/users/userSchema';
+import type { Prisma } from '@prisma/client';
 
 interface CreateUserResponse {
   success: boolean;
@@ -10,15 +13,15 @@ interface CreateUserResponse {
 }
 
 export async function createUser(formData: FormData): Promise<CreateUserResponse> {
-  await requireAdmin();
+  const actor = await requireAdmin();
   try {
     const raw = {
-      photo: formData.get('photo') as string,
-      fullName: formData.get('fullName') as string,
-      username: formData.get('userName') as string,
-      password: formData.get('password') as string,
-      email: formData.get('email') as string,
-      role: formData.get('role') as string,
+      photo: formData.get('photo') ?? undefined,
+      fullName: formData.get('fullName'),
+      username: formData.get('userName'),
+      password: formData.get('password'),
+      email: formData.get('email') ?? undefined,
+      role: formData.get('role'),
       isActive: formData.get('isActive') === 'true',
     };
 
@@ -47,21 +50,51 @@ export async function createUser(formData: FormData): Promise<CreateUserResponse
       };
     }
 
-    const hashedPassword = await hashPassword(data.password);
+    const create = async (
+      database: Pick<Prisma.TransactionClient, 'user' | 'adminSecurityEvent'>,
+    ) => {
+      const user = await database.user.create({
+        data: {
+          photo: data.photo || null,
+          fullName: data.fullName,
+          username: data.username,
+          password: await hashPassword(data.password),
+          email: data.email || null,
+          role: data.role,
+          isActive: data.isActive,
+        },
+        select: { id: true },
+      });
+      if (data.role === 'admin') {
+        await recordAdminEvent(
+          { kind: 'ADMIN_CREATED', actorId: actor.id, targetUserId: user.id },
+          database,
+        );
+      }
+      return true;
+    };
 
-    await prisma.user.create({
-      data: {
-        photo: data.photo || null,
-        fullName: data.fullName,
-        username: data.username,
-        password: hashedPassword,
-        email: data.email || null,
-        role: data.role,
-        isActive: data.isActive,
-      },
-    });
+    if (data.role === 'admin') {
+      const confirmed = await confirmAdminChange(
+        actor,
+        {
+          currentPassword: formData.get('currentPassword'),
+          authenticatorCode: formData.get('authenticatorCode'),
+        },
+        create,
+      );
+      if (!confirmed) return { success: false, message: reauthenticationError };
+    } else {
+      await create(prisma);
+    }
 
-    return { success: true, message: 'کاربر با موفقیت ایجاد شد' };
+    return {
+      success: true,
+      message:
+        data.role === 'admin'
+          ? 'حساب مدیر ایجاد شد. ورود پس از راه‌اندازی احراز هویت دومرحله‌ای فعال می‌شود.'
+          : 'کاربر با موفقیت ایجاد شد',
+    };
   } catch (error) {
     console.error('Create user error:', error);
     return { success: false, message: 'خطای سرور رخ داده است' };

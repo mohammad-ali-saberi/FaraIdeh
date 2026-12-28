@@ -11,6 +11,7 @@ import Input from '@/components/Input';
 import Switch from '@/components/Switch';
 import Toast from '@/components/Toast';
 import PasswordToggle from '@/components/PasswordToggle';
+import AdminReauthenticationFields from '@/components/dashboard/AdminReauthenticationFields';
 
 // Types
 import { UserType } from '@/types/UsersType';
@@ -50,17 +51,25 @@ const EditUserForm = ({ user }: EditUserFormProps) => {
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     setIsSubmitting(true);
+    const fields = new FormData(e.currentTarget);
 
     try {
-      const result = await updateUser(user.id, {
-        photo,
-        fullName,
-        username,
-        password,
-        email,
-        role,
-        isActive,
-      });
+      const result = await updateUser(
+        user.id,
+        {
+          photo,
+          fullName,
+          username,
+          password,
+          email,
+          role,
+          isActive,
+        },
+        {
+          currentPassword: fields.get('currentPassword'),
+          authenticatorCode: fields.get('authenticatorCode'),
+        },
+      );
 
       if (result.success) {
         setToast({ show: true, message: result.message, type: 'success' });
@@ -204,6 +213,9 @@ const EditUserForm = ({ user }: EditUserFormProps) => {
 
           {/* IsActive */}
           <Switch checked={isActive} onChange={setIsActive} label="وضعیت فعال بودن کاربر" />
+          {(password !== '' || role !== user.role || isActive !== user.isActive) && (
+            <AdminReauthenticationFields />
+          )}
 
           {/* Created Date */}
           <Input

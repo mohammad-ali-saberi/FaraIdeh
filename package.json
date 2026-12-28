@@ -18,8 +18,9 @@
     "lint": "eslint",
     "prepare": "husky",
     "format": "prettier . --write",
+    "admin:mfa": "node --env-file-if-exists=.env scripts/admin-mfa.mjs",
     "typecheck": "tsc --noEmit",
-    "test:auth": "node --test tests/admin-access.test.mjs",
+    "test:auth": "node --test tests/admin-access.test.mjs tests/login-rate-limit.test.mjs tests/admin-sessions.test.mjs",
     "test:showcase": "node --test tests/project-showcase.test.mjs"
   },
   "prisma": {
@@ -32,7 +33,8 @@
     "bcryptjs": "^3.0.3",
     "cookies": "^0.9.1",
     "jose": "^6.1.2",
-    "next": "15.5.9",
+    "next": "15.5.31",
+    "otpauth": "9.6.0",
     "pg": "^8.22.0",
     "react": "19.1.0",
     "react-dom": "19.1.0",

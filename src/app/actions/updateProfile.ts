@@ -1,38 +1,46 @@
 'use server';
 
 import { prisma } from '@/libs/prisma';
-import { requireAdmin, hashPassword } from '@/libs/auth';
+import { requireAdmin, hashPassword, removeAuthCookie } from '@/libs/auth';
+import { confirmAdminChange, reauthenticationError } from '@/libs/adminReauthentication';
+import { newPasswordSchema } from '@/features/users/userSchema';
 import { revalidatePath } from 'next/cache';
-import { UpdateProfileData, UpdateProfileResult } from '@/types/UsersType';
+import { redirect } from 'next/navigation';
+import type {
+  AdminReauthenticationData,
+  UpdateProfileData,
+  UpdateProfileResult,
+} from '@/types/UsersType';
 
-export async function updateProfile(data: UpdateProfileData): Promise<UpdateProfileResult> {
+export async function updateProfile(
+  data: UpdateProfileData,
+  proof?: AdminReauthenticationData,
+): Promise<UpdateProfileResult> {
   const user = await requireAdmin();
+  let changedPassword = false;
 
   try {
-    const updateData: {
-      fullName: string;
-      username: string;
-      email: string | null;
-      photo: string | null;
-      password?: string;
-    } = {
+    const updateData = {
       fullName: data.fullName,
       username: data.username,
       email: data.email?.trim() || null,
       photo: data.photo?.trim() || null,
     };
 
-    if (data.password && data.password.trim() !== '') {
-      updateData.password = await hashPassword(data.password);
+    if (data.password !== undefined && data.password !== '') {
+      const password = newPasswordSchema.safeParse(data.password);
+      if (!password.success) return { success: false, message: password.error.issues[0].message };
+      changedPassword = await confirmAdminChange(user, proof, async (transaction) => {
+        await transaction.user.update({
+          where: { id: user.id },
+          data: { ...updateData, password: await hashPassword(password.data) },
+        });
+        return true;
+      });
+      if (!changedPassword) return { success: false, message: reauthenticationError };
+    } else {
+      await prisma.user.update({ where: { id: user.id }, data: updateData });
     }
-
-    await prisma.user.update({
-      where: { id: user.id },
-      data: updateData,
-    });
-
-    revalidatePath('/admin/profile');
-    return { success: true, message: 'اطلاعات با موفقیت ذخیره شد' };
   } catch (error: unknown) {
     if (
       typeof error === 'object' &&
@@ -44,4 +52,11 @@ export async function updateProfile(data: UpdateProfileData): Promise<UpdateProf
     }
     return { success: false, message: 'خطا در ذخیره اطلاعات' };
   }
+
+  if (changedPassword) {
+    await removeAuthCookie();
+    redirect('/login');
+  }
+  revalidatePath('/admin/profile');
+  return { success: true, message: 'اطلاعات با موفقیت ذخیره شد' };
 }
