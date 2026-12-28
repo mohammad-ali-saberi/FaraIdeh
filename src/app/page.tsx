@@ -3,10 +3,10 @@ import type { Metadata } from 'next';
 
 // Components
 import LandingPageWrapper from '@/views/global/home/HomePage';
+import PublicSiteProviders from '@/components/PublicSiteProviders';
 
 // Actions
 import { getProjects } from '@/app/actions/getProjects';
-import { getPublicSocialMedia } from '@/app/actions/getPublicSocialMedia';
 
 // Types
 import type { ProjectsType } from '@/types/ProjectsType';
@@ -38,11 +38,10 @@ export const metadata: Metadata = {
  * The previous version wrapped the whole page in `<Suspense fallback={<WifiLoader />}>`
  * and read the data with `use()`, so the first HTML byte a crawler (or a user on
  * a slow connection) received was a loading spinner instead of the hero — bad
- * for LCP and for indexing. Both reads are cached, so this awaits nothing on a
- * warm cache and the page can be prerendered.
+ * for LCP and for indexing. The project read is cached for prerendering.
  */
 const LandingPage = async () => {
-  const [rows, socialMedia] = await Promise.all([getProjects(), getPublicSocialMedia()]);
+  const rows = await getProjects();
 
   const projects: ProjectsType[] = rows.map((p) => ({
     id: p.id,
@@ -57,7 +56,11 @@ const LandingPage = async () => {
     category: p.category,
   }));
 
-  return <LandingPageWrapper projects={projects} socialMedia={socialMedia} />;
+  return (
+    <PublicSiteProviders>
+      <LandingPageWrapper projects={projects} />
+    </PublicSiteProviders>
+  );
 };
 
 export default LandingPage;

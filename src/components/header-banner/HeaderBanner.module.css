@@ -1,0 +1,88 @@
+.spacer,
+.banner,
+.preview {
+  height: 68px;
+}
+
+.spacer,
+.banner {
+  background: #071b24;
+}
+
+.banner {
+  position: relative;
+  display: block;
+  width: 100%;
+  overflow: hidden;
+}
+
+.banner:focus-visible {
+  z-index: 1;
+  outline: 2px solid #fff;
+  outline-offset: -4px;
+}
+
+.frame,
+.preview {
+  position: relative;
+  overflow: hidden;
+}
+
+.frame {
+  height: 100%;
+}
+
+.frame::after {
+  position: absolute;
+  inset: auto 0 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, #53cfc5, transparent);
+  opacity: 0.4;
+  pointer-events: none;
+  content: '';
+}
+
+.preview {
+  border-radius: 8px;
+  background: var(--color-surface-muted);
+}
+
+.preview:has(img) {
+  background: #071b24;
+}
+
+.image {
+  object-fit: contain;
+}
+
+@media (min-width: 640px) {
+  .spacer,
+  .banner,
+  .preview {
+    height: 72px;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .frame::after {
+    animation: glow 5s ease-in-out both;
+  }
+
+  .banner:hover .frame::after,
+  .banner:focus-visible .frame::after {
+    animation-play-state: paused;
+  }
+}
+
+@keyframes glow {
+  0%,
+  100% {
+    opacity: 0.4;
+    box-shadow: 0 0 5px 1px #53cfc5;
+  }
+
+  50% {
+    opacity: 0.8;
+    box-shadow: 0 0 13px 2px #53cfc5;
+  }
+}

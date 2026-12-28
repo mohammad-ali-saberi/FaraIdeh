@@ -9,20 +9,10 @@ import Services from './Services';
 
 // Types
 import type { ProjectsType } from '@/types/ProjectsType';
-import type { SocialMediaData } from '@/types/SocialMediaType';
 
-// Context
-import { SocialMediaProvider } from '@/context/SocialMediaContext';
-
-const LandingPageWrapper = ({
-  projects,
-  socialMedia,
-}: {
-  projects: ProjectsType[];
-  socialMedia: SocialMediaData;
-}) => {
+const LandingPageWrapper = ({ projects }: { projects: ProjectsType[] }) => {
   return (
-    <SocialMediaProvider socialMedia={socialMedia}>
+    <>
       <HeroSection />
       <Information />
       <OurStory />
@@ -30,7 +20,7 @@ const LandingPageWrapper = ({
       <Projects projects={projects} />
       <Contact />
       <Footer />
-    </SocialMediaProvider>
+    </>
   );
 };
 

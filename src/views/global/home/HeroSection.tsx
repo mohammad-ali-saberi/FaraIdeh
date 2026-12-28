@@ -20,7 +20,7 @@ const HeroSection = () => {
 
   useEffect(() => {
     if (heroRef.current) {
-      setHeroHeight(heroRef.current.offsetHeight);
+      setHeroHeight(heroRef.current.offsetTop + heroRef.current.offsetHeight);
     }
   }, []);
 

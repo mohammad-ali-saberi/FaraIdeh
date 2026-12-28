@@ -1,28 +1,31 @@
-'use client';
-
 import Link from 'next/link';
 // Components
+import HeaderBannerManagement from './HeaderBannerManagement';
 import SliderManagement from './SliderManagement';
 
 // Types
+import type { HeaderBanner } from '@/features/header-banners/headerBanners';
 import type { Slide } from '@/types/SlidesType';
 
-type SliderPageWrapperProps = {
-  sliders: Slide[];
-  section: 'about' | 'projects';
+type SliderPageWrapperProps = (
+  | { section: 'about' | 'projects'; sliders: Slide[] }
+  | { section: 'header'; banners: HeaderBanner[] }
+) & {
   error?: string;
 };
 
-const SliderPageWrapper = ({ sliders, section, error }: SliderPageWrapperProps) => {
+const SliderPageWrapper = (props: SliderPageWrapperProps) => {
+  const { section, error } = props;
   const tabs = [
     { key: 'about', label: 'اسلایدر درباره ما', href: '/admin/slider' },
     { key: 'projects', label: 'اسلایدر پروژه‌ها', href: '/admin/slider?section=projects' },
+    { key: 'header', label: 'بنر بالای هدر', href: '/admin/slider?section=header' },
   ] as const;
   return (
     <>
       <nav
         aria-label="مدیریت اسلایدرها"
-        className="font-iranYekan mx-12 mt-7 flex gap-6 border-b border-divider"
+        className="font-iranYekan mx-4 mt-7 flex flex-wrap gap-x-6 border-b border-divider sm:mx-12"
       >
         {tabs.map((tab) => (
           <Link
@@ -38,12 +41,18 @@ const SliderPageWrapper = ({ sliders, section, error }: SliderPageWrapperProps) 
       {error ? (
         <p
           role="alert"
-          className="font-iranYekan mx-12 mt-7 rounded-lg border border-divider bg-white px-5 py-4 text-text-description"
+          className="font-iranYekan mx-4 mt-7 rounded-lg border border-divider bg-white px-5 py-4 text-text-description sm:mx-12"
         >
           {error}
         </p>
+      ) : props.section === 'header' ? (
+        <HeaderBannerManagement banners={props.banners} />
       ) : (
-        <SliderManagement key={section} initialSliders={sliders} section={section} />
+        <SliderManagement
+          key={props.section}
+          initialSliders={props.sliders}
+          section={props.section}
+        />
       )}
     </>
   );

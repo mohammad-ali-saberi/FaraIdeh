@@ -1,8 +1,5 @@
-import { getPublicSocialMedia } from '@/app/actions/getPublicSocialMedia';
-import { SocialMediaProvider } from '@/context/SocialMediaContext';
+import PublicSiteProviders from '@/components/PublicSiteProviders';
 
-export default async function GlobalLayout({ children }: { children: React.ReactNode }) {
-  const socialMedia = await getPublicSocialMedia();
-
-  return <SocialMediaProvider socialMedia={socialMedia}>{children}</SocialMediaProvider>;
+export default function GlobalLayout({ children }: { children: React.ReactNode }) {
+  return <PublicSiteProviders>{children}</PublicSiteProviders>;
 }

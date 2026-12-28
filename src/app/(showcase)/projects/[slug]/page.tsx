@@ -4,8 +4,7 @@ import ProjectShowcase from '@/views/global/projects/showcase/ProjectShowcase';
 import { getShowcaseProject } from '@/views/global/projects/showcase/showcaseData';
 import { categoryLabels } from '@/features/projects/categories';
 import { projectSummary } from '@/features/projects/projectSummary';
-import { getPublicSocialMedia } from '@/app/actions/getPublicSocialMedia';
-import { SocialMediaProvider } from '@/context/SocialMediaContext';
+import PublicSiteProviders from '@/components/PublicSiteProviders';
 
 type Props = {
   params: Promise<{ slug: string }>;
@@ -45,7 +44,5 @@ export default async function ProjectPage({ params, searchParams }: Props) {
   const content = <ProjectShowcase project={project} backHref={backHref} />;
 
   if (project.localDraft) return content;
-  return (
-    <SocialMediaProvider socialMedia={await getPublicSocialMedia()}>{content}</SocialMediaProvider>
-  );
+  return <PublicSiteProviders>{content}</PublicSiteProviders>;
 }
