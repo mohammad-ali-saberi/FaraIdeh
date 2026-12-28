@@ -8,6 +8,7 @@ import { resolveHeaderBanners, type PublishedHeaderBanner } from './headerBanner
 
 async function readHeaderBanners() {
   const rows = await prisma.headerBanner.findMany({
+    orderBy: { id: 'asc' },
     select: { id: true, photo: true, linkUrl: true, isActive: true },
   });
   return resolveHeaderBanners(rows);

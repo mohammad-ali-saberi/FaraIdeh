@@ -9,7 +9,7 @@ const HeaderBannerContext = createContext<{
   banners: PublishedHeaderBanner[];
   onImageError: (photo: string) => void;
 }>({ banners: [], onImageError: () => {} });
-const ROTATION_INTERVAL_MS = 6000;
+const ROTATION_INTERVAL_MS = 2000;
 
 export function HeaderBannerProvider({
   banners,
