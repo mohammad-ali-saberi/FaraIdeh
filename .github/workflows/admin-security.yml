@@ -43,6 +43,8 @@ jobs:
         run: pnpm install --frozen-lockfile
       - name: Apply migrations to the test database
         run: pnpm exec prisma migrate deploy
+      - name: Generate Next.js types
+        run: pnpm exec next typegen
       - name: Check types
         run: pnpm typecheck
       - name: Run security tests
