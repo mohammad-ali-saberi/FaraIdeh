@@ -237,6 +237,14 @@ model ProjectBanner {
   @@index([isActive, sortOrder])
 }
 
+model HeaderBanner {
+  id        Int      @id
+  photo     String?
+  linkUrl   String
+  isActive  Boolean  @default(true)
+  updatedAt DateTime @updatedAt
+}
+
 model Newsletter {
   id           Int      @id @default(autoincrement())
   email        String   @unique

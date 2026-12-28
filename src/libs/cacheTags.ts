@@ -9,4 +9,5 @@ export const CACHE_TAGS = {
   projects: 'projects',
   socialMedia: 'social-media',
   blogs: 'blogs',
+  headerBanners: 'header-banners',
 } as const;

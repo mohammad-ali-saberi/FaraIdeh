@@ -34,6 +34,7 @@ let dbUnavailable;
 let writes;
 let reads;
 let authReads;
+let headerBannerRows;
 
 function projectFields(row, select) {
   if (!row) return null;
@@ -79,7 +80,11 @@ const prisma = new Proxy(
                   query.select,
                 );
               }
-              if (['create', 'update', 'delete', 'updateMany', 'deleteMany'].includes(operation)) {
+              if (
+                ['create', 'update', 'upsert', 'delete', 'updateMany', 'deleteMany'].includes(
+                  operation,
+                )
+              ) {
                 writes.push({ model, operation, query });
                 return { id: 12 };
               }
@@ -89,6 +94,7 @@ const prisma = new Proxy(
               if (model === 'user' && operation === 'findUnique') {
                 return projectFields(query.where.id === admin.id ? admin : target, query.select);
               }
+              if (model === 'headerBanner' && operation === 'findMany') return headerBannerRows;
               if (operation === 'findMany' || operation === 'groupBy') return [];
               if (operation === 'count') return 0;
               return null;
@@ -129,6 +135,9 @@ function load(relativePath) {
       return {
         revalidatePath() {},
         revalidateTag() {},
+        unstable_cache(read) {
+          return read;
+        },
         unstable_noStore() {},
       };
     let file;
@@ -218,6 +227,7 @@ function reset(token, user = admin, unavailable = false) {
   reads = [];
   writes = [];
   authReads = 0;
+  headerBannerRows = [];
 }
 const denied = [
   ['anonymous', undefined, admin, false, 0],
@@ -359,6 +369,71 @@ test('public banner listing only queries active banners without an admin session
   assert.equal(writes.length, 0);
   assert.equal(reads[0].model, 'projectBanner');
   assert.deepEqual(reads[0].query.where, { isActive: true });
+});
+
+const { saveHeaderBanner } = load('src/app/actions/saveHeaderBanner.ts');
+const { getAdminHeaderBanners, getPublicHeaderBanners } = load(
+  'src/features/header-banners/headerBannerData.ts',
+);
+
+for (const [scenario, token, user, unavailable] of denied) {
+  test('header banner admin access rejects ' + scenario, async () => {
+    reset(token, user, unavailable);
+    assert.ok((await saveHeaderBanner(1, {}, new FormData())).error);
+    await assert.rejects(() => getAdminHeaderBanners(), /Access denied|Test database unavailable/);
+    assert.equal(reads.length, 0);
+    assert.equal(writes.length, 0);
+  });
+}
+
+test('header banner writes validate both links and update a single slot', async () => {
+  reset(normalToken);
+  const form = new FormData();
+  form.set('photo', 'http://example.com/banner.webp');
+  form.set('linkUrl', 'https://fara-pet.ir/');
+  assert.ok((await saveHeaderBanner(1, {}, form)).error);
+  assert.ok((await saveHeaderBanner(3, {}, form)).error);
+  form.set('photo', 'https://example.com/banner.webp');
+  form.set('linkUrl', 'javascript:alert(1)');
+  assert.ok((await saveHeaderBanner(1, {}, form)).error);
+  assert.equal(writes.length, 0);
+
+  form.set('linkUrl', 'https://fara-pet.ir/#features');
+  const banner = {
+    id: 2,
+    photo: 'https://example.com/banner.webp',
+    linkUrl: 'https://fara-pet.ir/#features',
+    isActive: false,
+  };
+  assert.deepEqual(await saveHeaderBanner(2, {}, form), { banner });
+  assert.equal(writes.length, 1);
+  assert.equal(writes[0].model, 'headerBanner');
+  assert.deepEqual(writes[0].query.where, { id: 2 });
+  assert.deepEqual(writes[0].query.create, banner);
+  assert.deepEqual(
+    (await getAdminHeaderBanners()).banners.map((row) => row.id),
+    [1, 2],
+  );
+});
+
+test('public header banners require an active slot with a valid image', async () => {
+  reset(undefined);
+  assert.deepEqual(await getPublicHeaderBanners(), []);
+  const live = {
+    id: 2,
+    photo: 'https://example.com/banner.webp',
+    linkUrl: 'https://fara-pet.ir/',
+    isActive: true,
+  };
+  headerBannerRows = [{ ...live, id: 1, photo: null }, live];
+  assert.deepEqual(await getPublicHeaderBanners(), [live]);
+  headerBannerRows = [
+    { ...live, id: 1, photo: 'http://example.com/banner.webp' },
+    { ...live, isActive: false },
+  ];
+  assert.deepEqual(await getPublicHeaderBanners(), []);
+  assert.equal(authReads, 0);
+  assert.equal(writes.length, 0);
 });
 
 test('project image and website URL helpers reject unsafe schemes and credentials', () => {
