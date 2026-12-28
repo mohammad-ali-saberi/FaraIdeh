@@ -238,7 +238,7 @@ model ProjectBanner {
 }
 
 model HeaderBanner {
-  id        Int      @id
+  id        Int      @id @default(autoincrement())
   photo     String?
   linkUrl   String
   isActive  Boolean  @default(true)

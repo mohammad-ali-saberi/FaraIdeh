@@ -1,8 +1,8 @@
 'use server';
 
-import { revalidateTag } from 'next/cache';
+import { revalidatePath, revalidateTag } from 'next/cache';
 import { z } from 'zod';
-import { HEADER_BANNER_SLOTS, type HeaderBanner } from '@/features/header-banners/headerBanners';
+import type { HeaderBanner } from '@/features/header-banners/headerBanners';
 import { projectBannerImageUrl } from '@/features/projects/projectBanners';
 import { requireAdmin } from '@/libs/auth';
 import { CACHE_TAGS } from '@/libs/cacheTags';
@@ -17,7 +17,7 @@ const bannerFields = z.object({
 });
 
 export async function saveHeaderBanner(
-  slot: number,
+  id: number | null,
   _previous: HeaderBannerSaveResult,
   formData: FormData,
 ): Promise<HeaderBannerSaveResult> {
@@ -27,8 +27,7 @@ export async function saveHeaderBanner(
     return { error: 'دسترسی مجاز نیست.' };
   }
 
-  const id = HEADER_BANNER_SLOTS.find((value) => value === slot);
-  if (!id || !(formData instanceof FormData)) {
+  if ((id !== null && (!Number.isSafeInteger(id) || id < 1)) || !(formData instanceof FormData)) {
     return { error: 'اطلاعات بنر معتبر نیست.' };
   }
   const fields = bannerFields.safeParse({
@@ -40,15 +39,20 @@ export async function saveHeaderBanner(
 
   const photo = fields.data.photo ? projectBannerImageUrl(fields.data.photo) : null;
   if (photo === undefined) return { error: 'لینک مستقیم HTTPS تصویر را وارد کنید.' };
+  if (id === null && !photo) return { error: 'لینک تصویر بنر جدید را وارد کنید.' };
 
   const linkUrl = projectBannerImageUrl(fields.data.linkUrl);
   if (!linkUrl) return { error: 'لینک مقصد را با HTTPS وارد کنید.' };
 
   const values = { photo, linkUrl, isActive: fields.data.isActive };
   try {
-    await prisma.headerBanner.upsert({ where: { id }, create: { id, ...values }, update: values });
+    const banner =
+      id === null
+        ? await prisma.headerBanner.create({ data: values })
+        : await prisma.headerBanner.update({ where: { id }, data: values });
     revalidateTag(CACHE_TAGS.headerBanners);
-    return { banner: { id, ...values } };
+    if (id === null) revalidatePath('/admin/slider');
+    return { banner: { id: banner.id, ...values } };
   } catch {
     return { error: 'ذخیرهٔ بنر ممکن نشد. دوباره تلاش کنید.' };
   }

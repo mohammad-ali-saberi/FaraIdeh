@@ -86,7 +86,7 @@ const prisma = new Proxy(
                 )
               ) {
                 writes.push({ model, operation, query });
-                return { id: 12 };
+                return { id: model === 'headerBanner' ? (query.where?.id ?? 12) : 12 };
               }
               reads.push({ model, operation, query });
               if (model === 'user' && operation === 'findMany')
@@ -380,40 +380,44 @@ for (const [scenario, token, user, unavailable] of denied) {
   test('header banner admin access rejects ' + scenario, async () => {
     reset(token, user, unavailable);
     assert.ok((await saveHeaderBanner(1, {}, new FormData())).error);
+    assert.ok((await saveHeaderBanner(null, {}, new FormData())).error);
     await assert.rejects(() => getAdminHeaderBanners(), /Access denied|Test database unavailable/);
     assert.equal(reads.length, 0);
     assert.equal(writes.length, 0);
   });
 }
 
-test('header banner writes validate both links and update a single slot', async () => {
+test('header banner writes validate both links and allow adding or updating banners', async () => {
   reset(normalToken);
   const form = new FormData();
   form.set('photo', 'http://example.com/banner.webp');
   form.set('linkUrl', 'https://fara-pet.ir/');
   assert.ok((await saveHeaderBanner(1, {}, form)).error);
-  assert.ok((await saveHeaderBanner(3, {}, form)).error);
+  assert.ok((await saveHeaderBanner(null, {}, form)).error);
   form.set('photo', 'https://example.com/banner.webp');
   form.set('linkUrl', 'javascript:alert(1)');
   assert.ok((await saveHeaderBanner(1, {}, form)).error);
   assert.equal(writes.length, 0);
 
   form.set('linkUrl', 'https://fara-pet.ir/#features');
+  assert.ok((await saveHeaderBanner(0, {}, form)).error);
+  form.delete('photo');
+  assert.ok((await saveHeaderBanner(null, {}, form)).error);
+  form.set('photo', 'https://example.com/banner.webp');
   const banner = {
-    id: 2,
+    id: 3,
     photo: 'https://example.com/banner.webp',
     linkUrl: 'https://fara-pet.ir/#features',
     isActive: false,
   };
-  assert.deepEqual(await saveHeaderBanner(2, {}, form), { banner });
-  assert.equal(writes.length, 1);
-  assert.equal(writes[0].model, 'headerBanner');
-  assert.deepEqual(writes[0].query.where, { id: 2 });
-  assert.deepEqual(writes[0].query.create, banner);
-  assert.deepEqual(
-    (await getAdminHeaderBanners()).banners.map((row) => row.id),
-    [1, 2],
-  );
+  assert.deepEqual(await saveHeaderBanner(3, {}, form), { banner });
+  assert.deepEqual(await saveHeaderBanner(null, {}, form), { banner: { ...banner, id: 12 } });
+  const { id, ...data } = banner;
+  assert.deepEqual(writes, [
+    { model: 'headerBanner', operation: 'update', query: { where: { id }, data } },
+    { model: 'headerBanner', operation: 'create', query: { data } },
+  ]);
+  assert.deepEqual(await getAdminHeaderBanners(), { banners: [] });
 });
 
 test('public header banners require an active slot with a valid image', async () => {
@@ -425,8 +429,10 @@ test('public header banners require an active slot with a valid image', async ()
     linkUrl: 'https://fara-pet.ir/',
     isActive: true,
   };
-  headerBannerRows = [{ ...live, id: 1, photo: null }, live];
-  assert.deepEqual(await getPublicHeaderBanners(), [live]);
+  const third = { ...live, id: 3 };
+  const fourth = { ...live, id: 4 };
+  headerBannerRows = [{ ...live, id: 1, photo: null }, live, third, fourth];
+  assert.deepEqual(await getPublicHeaderBanners(), [live, third, fourth]);
   headerBannerRows = [
     { ...live, id: 1, photo: 'http://example.com/banner.webp' },
     { ...live, isActive: false },

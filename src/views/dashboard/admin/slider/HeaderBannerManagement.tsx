@@ -1,10 +1,10 @@
 'use client';
 
-import { useActionState, useState } from 'react';
-import { saveHeaderBanner } from '@/app/actions/saveHeaderBanner';
+import { useActionState, useId, useState } from 'react';
+import { saveHeaderBanner, type HeaderBannerSaveResult } from '@/app/actions/saveHeaderBanner';
 import HeaderBannerImage from '@/components/header-banner/HeaderBannerImage';
 import bannerStyles from '@/components/header-banner/HeaderBanner.module.css';
-import type { HeaderBanner } from '@/features/header-banners/headerBanners';
+import { FARAPET_URL, type HeaderBanner } from '@/features/header-banners/headerBanners';
 
 const urlInputClass =
   'mt-2 block w-full rounded-lg border border-divider bg-surface-muted px-3 py-2.5 text-sm text-ink focus-visible:outline-2 focus-visible:outline-primary';
@@ -25,13 +25,28 @@ function BannerPreview({ photo }: { photo: string | null }) {
   );
 }
 
-function BannerForm({ banner }: { banner: HeaderBanner }) {
-  const [result, formAction, pending] = useActionState(saveHeaderBanner.bind(null, banner.id), {});
-  const [photo, setPhoto] = useState(banner.photo ?? '');
-  const [linkUrl, setLinkUrl] = useState(banner.linkUrl);
-  const [isActive, setIsActive] = useState(banner.isActive);
+function BannerForm({
+  banner,
+  name,
+  onClose,
+}: {
+  banner?: HeaderBanner;
+  name: string;
+  onClose?: () => void;
+}) {
+  const inputId = useId();
+  const [result, formAction, pending] = useActionState(
+    async (previous: HeaderBannerSaveResult, formData: FormData) => {
+      const response = await saveHeaderBanner(banner?.id ?? null, previous, formData);
+      if (response.banner) onClose?.();
+      return response;
+    },
+    {},
+  );
+  const [photo, setPhoto] = useState(banner?.photo ?? '');
+  const [linkUrl, setLinkUrl] = useState(banner?.linkUrl ?? FARAPET_URL);
+  const [isActive, setIsActive] = useState(banner?.isActive ?? true);
   const saved = result.banner ?? banner;
-  const name = banner.id === 1 ? 'بنر اول' : 'بنر دوم';
 
   return (
     <form
@@ -41,22 +56,22 @@ function BannerForm({ banner }: { banner: HeaderBanner }) {
     >
       <div className="mb-3 flex items-center justify-between gap-4">
         <h2 className="font-extrabold text-ink">{name}</h2>
-        <span className="text-xs font-semibold text-ink-muted">
-          {saved.photo ? (saved.isActive ? 'فعال در سایت' : 'غیرفعال') : 'بدون تصویر'}
-        </span>
+        {saved && (
+          <span className="text-xs font-semibold text-ink-muted">
+            {saved.photo ? (saved.isActive ? 'فعال در سایت' : 'غیرفعال') : 'بدون تصویر'}
+          </span>
+        )}
       </div>
-      <BannerPreview key={saved.photo} photo={saved.photo} />
+      {saved && <BannerPreview key={saved.photo} photo={saved.photo} />}
 
       <fieldset disabled={pending} className="mt-4 space-y-4 disabled:opacity-60">
-        <label
-          className="block text-sm font-semibold text-ink"
-          htmlFor={`banner-photo-${banner.id}`}
-        >
+        <label className="block text-sm font-semibold text-ink" htmlFor={`${inputId}-photo`}>
           لینک مستقیم تصویر
           <input
-            id={`banner-photo-${banner.id}`}
+            id={`${inputId}-photo`}
             name="photo"
             type="url"
+            required={!banner}
             dir="ltr"
             maxLength={2048}
             value={photo}
@@ -65,13 +80,10 @@ function BannerForm({ banner }: { banner: HeaderBanner }) {
             className={urlInputClass}
           />
         </label>
-        <label
-          className="block text-sm font-semibold text-ink"
-          htmlFor={`banner-link-${banner.id}`}
-        >
+        <label className="block text-sm font-semibold text-ink" htmlFor={`${inputId}-link`}>
           لینک مقصد بنر
           <input
-            id={`banner-link-${banner.id}`}
+            id={`${inputId}-link`}
             name="linkUrl"
             type="url"
             dir="ltr"
@@ -93,6 +105,11 @@ function BannerForm({ banner }: { banner: HeaderBanner }) {
             />
             نمایش در سایت
           </label>
+          {onClose && (
+            <button type="button" onClick={onClose} className="px-3 py-2 text-sm text-ink">
+              انصراف
+            </button>
+          )}
           <button
             type="submit"
             className="rounded-lg bg-primary px-4 py-2.5 text-sm font-bold text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
@@ -116,15 +133,30 @@ function BannerForm({ banner }: { banner: HeaderBanner }) {
 }
 
 export default function HeaderBannerManagement({ banners }: { banners: HeaderBanner[] }) {
+  const [adding, setAdding] = useState(false);
   return (
     <section className="font-iranYekan max-h-[min(42rem,calc(100vh-15rem))] overflow-y-auto px-4 py-5 sm:px-12">
       <p className="mb-4 text-sm leading-7 text-ink-muted">
         لینک مستقیم HTTPS یک تصویر عریض را وارد کنید. بنر فقط وقتی در سایت نمایش داده می‌شود که
         تصویر داشته باشد و فعال باشد.
       </p>
+      {!adding && (
+        <button
+          type="button"
+          onClick={() => setAdding(true)}
+          className="mb-4 rounded-lg bg-primary px-4 py-2.5 text-sm font-bold text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-offset-primary"
+        >
+          افزودن بنر
+        </button>
+      )}
       <div className="grid gap-4 xl:grid-cols-2">
-        {banners.map((banner) => (
-          <BannerForm key={banner.id} banner={banner} />
+        {adding && <BannerForm key="new" name="بنر جدید" onClose={() => setAdding(false)} />}
+        {banners.map((banner, index) => (
+          <BannerForm
+            key={banner.id}
+            banner={banner}
+            name={`بنر ${(index + 1).toLocaleString('fa-IR')}`}
+          />
         ))}
       </div>
     </section>
